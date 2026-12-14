@@ -1,0 +1,58 @@
+[package]
+name = "wg-scanner-ultimate"
+version = "1.0.0"
+description = "WG Scanner Ultimate v1.0 — Quantum Apex Rust Edition (made with love by Alireza Derakhshani / @airezvm)"
+authors = ["Alireza Derakhshani <https://t.me/airezvm>"]
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "wg_scanner_ultimate_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+blake2 = "0.10"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", features = ["simple"] }
+sha2 = "0.10"
+rand = "0.8"
+base64 = "0.22"
+hex = "0.4"
+chrono = "0.4"
+ipnet = "2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+qrcode = "0.14"
+rfd = "0.15"
+open = "5"
+url = "2"
+percent-encoding = "2"
+similar = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_Memory",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Dwm",
+    "Win32_Networking_WinSock",
+] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

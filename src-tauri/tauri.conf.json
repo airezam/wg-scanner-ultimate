@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "WG Scanner Ultimate",
+  "version": "1.0.0",
+  "identifier": "com.airezvm.wgscannerultimate",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "WG Scanner Ultimate v1.0 — made with ❤️ by @airezvm",
+        "width": 1380,
+        "height": 870,
+        "minWidth": 1120,
+        "minHeight": 700,
+        "decorations": false,
+        "center": true,
+        "resizable": true,
+        "backgroundColor": "#070b10"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Alireza Derakhshani (@airezvm)",
+    "copyright": "made with love by Alireza Derakhshani | TG @airezvm | IG @airezam | GH @airezam",
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ]
+  }
+}

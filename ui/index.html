@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="Cyber Matrix">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WG Scanner Ultimate v1.0 — Rust Quantum Apex</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Frameless Cyber Title Bar -->
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="title-left" data-tauri-drag-region>
+      <span class="brand-dot"></span>
+      <span>WG SCANNER ULTIMATE v1.0</span>
+      <span class="rust-chip">⚡ RUST CORE</span>
+    </div>
+    <div class="title-right">
+      <button class="creator-pill" id="btnCreatorPill" title="Alireza Derakhshani — Developer Profile">made with ❤️ by @airezvm</button>
+      <button class="win-btn" id="btnTitleTG" title="Telegram: @airezvm"></button>
+      <button class="win-btn" id="btnTitleIG" title="Instagram: @airezam"></button>
+      <button class="win-btn" id="btnTitleGH" title="GitHub: @airezam"></button>
+      <button class="win-btn" id="btnPrivacy" title="Privacy / Streamer Mode (Ctrl+P)">👁</button>
+      <button class="win-btn" id="btnPanic" title="Emergency Panic Disconnect (Shift+Esc)">⚠</button>
+      <button class="win-btn lang" id="btnLang" title="Switch Persian RTL / English LTR">FA / EN</button>
+      <button class="win-btn" id="btnWinMin">—</button>
+      <button class="win-btn" id="btnWinMax">□</button>
+      <button class="win-btn close" id="btnWinClose">✕</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Command Center Sidebar -->
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <h1>WG SCANNER</h1>
+        <span>QUANTUM APEX • RUST v1.0</span>
+      </div>
+      <button class="btn" id="btnPalette" style="justify-content:center;">⌘ Commands (Ctrl+K)</button>
+
+      <nav id="navRail" style="display:flex; flex-direction:column; gap:3px; margin-top:4px;">
+        <button class="nav-btn active" data-page="0" data-i18n="nav_0">◎ &nbsp;Scanner &amp; Radar</button>
+        <button class="nav-btn" data-page="1" data-i18n="nav_1">⚡ &nbsp;DPI &amp; Diagnostics</button>
+        <button class="nav-btn" data-page="2" data-i18n="nav_2">🎮 &nbsp;Gaming &amp; DNS</button>
+        <button class="nav-btn" data-page="3" data-i18n="nav_3">🌐 &nbsp;CIDR, WARP &amp; AWG</button>
+        <button class="nav-btn" data-page="4" data-i18n="nav_4">📡 &nbsp;Router &amp; Multi-Hop</button>
+        <button class="nav-btn" data-page="5" data-i18n="nav_5">🗺 &nbsp;World Map &amp; Heatmap</button>
+        <button class="nav-btn" data-page="6" data-i18n="nav_6">⚙ &nbsp;Settings &amp; Vault</button>
+      </nav>
+
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="372" height="308"></canvas>
+      </div>
+
+      <button class="btn blue" id="btnAdmin" style="justify-content:center;">⚡ Elevate Admin</button>
+
+      <!-- Cyber-Glass Developer Connect Card -->
+      <div class="dev-card">
+        <div class="dev-card-head" id="btnDevCardHead" title="Click for full Developer Profile">
+          <div class="dev-card-name">Alireza Derakhshani</div>
+          <div class="dev-card-sub">made with ❤️ by @airezvm</div>
+        </div>
+        <div class="dev-socials">
+          <button class="soc-mini" id="btnSbTG" title="Telegram: @airezvm"></button>
+          <button class="soc-mini" id="btnSbIG" title="Instagram: @airezam"></button>
+          <button class="soc-mini" id="btnSbGH" title="GitHub: @airezam"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Command Center -->
+    <main class="main-area">
+      <!-- Top Action & Profile Header -->
+      <div class="top-bar">
+        <span class="c-mut" data-i18n="lbl_profile">Profile:</span>
+        <select id="selProfile" style="min-width:105px;"></select>
+        <button class="btn sm" id="btnAddProf" title="Add Profile">+</button>
+        <button class="btn sm" id="btnMergeSrc" title="Merge Extra .zip / .conf">⊕</button>
+        <span class="source-lbl" id="lblSource">Drop .conf / .zip or click Folder</span>
+        <div class="spacer"></div>
+        <span class="c-mut" data-i18n="lbl_isp">ISP:</span>
+        <select id="selIsp" style="min-width:118px;">
+          <option>Wi-Fi</option><option>Irancell</option><option>MCI (Hamrah-e-Avval)</option>
+          <option>Rightel</option><option>Shatel</option><option>TCI (Mokhaberat)</option>
+          <option>Mobinnet</option><option>Zitel</option><option>ParsOnline</option>
+          <option>Asiatech</option><option>HiWEB</option><option>Other</option>
+        </select>
+        <button class="btn sm" id="btnAutoIsp" data-i18n="btn_auto_isp">Auto</button>
+        <button class="btn blue sm" id="btnWizard" data-i18n="btn_wizard">⚡ Auto-ISP</button>
+        <button class="btn sm" id="btnBrowseFolder" data-i18n="btn_folder">Folder</button>
+        <button class="btn sm" id="btnBrowseZip">ZIP/.conf</button>
+        <button class="btn sm" id="btnPaste" data-i18n="btn_paste">Paste / URL</button>
+        <button class="btn blue sm" id="btnFavs" data-i18n="btn_favs">3s Favs</button>
+        <button class="btn sm" id="btnPause" disabled data-i18n="btn_pause">⏸ Pause</button>
+        <button class="btn primary" id="btnScan" data-i18n="btn_start">▶ Start Scan</button>
+      </div>
+
+      <!-- Live Telemetry Bar -->
+      <div class="tele-bar">
+        <span class="tele-status" id="lblTeleStatus">● DISCONNECTED</span>
+        <canvas id="sparkCanvas" width="272" height="48"></canvas>
+        <span class="tele-stats" id="lblTeleStats">↓ 0 B/s &nbsp; ↑ 0 B/s &nbsp;|&nbsp; Tot: 0 KB &nbsp;|&nbsp; HS: - &nbsp;|&nbsp; Peak: 0 Mb</span>
+        <div class="spacer"></div>
+        <button class="btn sm" id="btnKillSwitch" data-i18n="btn_ks_off">Kill-Switch: OFF</button>
+        <button class="btn sm" id="btnConsole" data-i18n="btn_console">Terminal</button>
+        <button class="btn sm" id="btnNextSrv" data-i18n="btn_next">Next</button>
+        <button class="btn danger sm" id="btnDisconnect" data-i18n="btn_disc">Disconnect</button>
+      </div>
+
+      <!-- ==================== PAGE 0: SCANNER & RADAR ==================== -->
+      <section class="page active" id="page-0">
+        <div class="card" style="padding:7px 11px; gap:6px;">
+          <div class="row">
+            <span class="c-mut">Scenario:</span>
+            <select id="selTactical" style="max-width:190px;">
+              <option value="">Custom / Manual</option>
+              <option>Fiber / Wi-Fi Fast</option>
+              <option>Mobile 4G/5G (Irancell/MCI)</option>
+              <option>Heavy DPI (AWG 1.5 QUIC + Stealth)</option>
+              <option>Blackout Survival (18 Ports Slow)</option>
+              <option>Esports Pro Gaming (P99 + MOS)</option>
+            </select>
+            <span class="c-mut">Preset:</span>
+            <select id="selPreset">
+              <option>Daily / Fast</option><option>Gaming</option><option>Strict Censorship</option>
+            </select>
+            <span class="c-mut">Ports:</span>
+            <input type="text" id="edPorts" class="mono" style="flex:1; min-width:170px;" value="443,80,53,123,1194,51820,65142" />
+            <button class="btn sm" id="btnDisc18">Discover 18</button>
+            <span class="c-mut">Country:</span>
+            <input type="text" id="edCountry" placeholder="DE, NL..." style="width:105px;" />
+            <span class="mono c-mut" id="lblAwgBadge" style="font-size:11px; font-weight:700;">AWG: OFF</span>
+          </div>
+          <div class="row">
+            <label class="chk"><input type="checkbox" id="chkFastSkip" checked /> Stratified Fast-Skip</label>
+            <label class="chk"><input type="checkbox" id="chkStab" checked /> Precision Stability (MOS / P95 / Burst)</label>
+            <label class="chk"><input type="checkbox" id="chkWatchdog" /> Watchdog Auto-Switch</label>
+            <label class="chk"><input type="checkbox" id="chkBestPortIp" /> Best Port/IP</label>
+            <div class="spacer"></div>
+            <span class="mono c-mut" id="lblDualStack" style="font-size:11px;">🌐 Probing IPv4/IPv6...</span>
+            <button class="btn sm" id="btnSniper">Sniper: OFF</button>
+          </div>
+        </div>
+
+        <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+        <div class="status-strip">
+          <span id="lblStatus">Ready — Select a Folder/ZIP, Paste configs, or drop files here.</span>
+          <span class="forensics" id="lblForensics">0 pps | ETA -- | ✓ Verified: 0 • ⚠ Cookie: 0 • ✕ Spoofed: 0</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-title" data-i18n="kpi_ping">BEST PING</div><div class="kpi-val" id="kpiPing">-- ms</div></div>
+          <div class="kpi-card"><div class="kpi-title" data-i18n="kpi_grade">TOP SERVER</div><div class="kpi-val" id="kpiGrade">--</div></div>
+          <div class="kpi-card blue"><div class="kpi-title" data-i18n="kpi_ports">WORKING PORTS</div><div class="kpi-val" id="kpiPorts">0 / 0</div></div>
+          <div class="kpi-card blue"><div class="kpi-title" data-i18n="kpi_locs">REACHABLE LOCATIONS</div><div class="kpi-val" id="kpiLocs">0</div></div>
+        </div>
+
+        <div class="scan-split">
+          <!-- Left: Port Health + Histogram -->
+          <div class="card" style="min-height:0;">
+            <div class="sec-title">PORT HEALTH CHART</div>
+            <div class="tbl-wrap" style="flex:1;">
+              <table>
+                <thead><tr><th>Port</th><th>Reach</th><th>Cnt</th><th>Best</th></tr></thead>
+                <tbody id="tbodyPorts"></tbody>
+              </table>
+            </div>
+            <canvas id="histCanvas" width="540" height="150" style="width:100%; height:75px; border-radius:6px; background:var(--surface); border:1px solid var(--border);"></canvas>
+            <div class="row">
+              <button class="btn blue sm" style="flex:1; justify-content:center;" id="btnQuickDpi">DPI Analyzer</button>
+              <button class="btn sm" style="flex:1; justify-content:center;" id="btnQuickMtu">Auto-MTU</button>
+            </div>
+          </div>
+
+          <!-- Right: Ranked Servers Table + Re-Rank Pills + Action Bar -->
+          <div class="card" style="min-height:0;">
+            <div class="row-nowrap" style="gap:5px; overflow-x:auto;">
+              <button class="pill active" data-rerank="Balanced">⚖ Balanced</button>
+              <button class="pill" data-rerank="Gaming">🎮 Gaming</button>
+              <button class="pill" data-rerank="Streaming">🚀 Stream</button>
+              <button class="pill" data-rerank="Anti-DPI">🛡 Anti-DPI</button>
+              <div class="spacer"></div>
+              <input type="text" id="edSearch" placeholder="Search IP / location / note..." style="width:155px;" />
+              <select id="selViewFilter" style="width:118px;">
+                <option value="All">All</option>
+                <option value="Verified">Verified Only</option>
+                <option value="Favs">Favorites ★</option>
+                <option value="NoBL">Hide Blacklist</option>
+              </select>
+              <button class="btn sm" id="btnGeoIp">GeoIP</button>
+              <button class="btn sm" id="btnVerify5">Verify Top 5</button>
+              <button class="btn sm" id="btnPinA">Pin A</button>
+              <button class="btn sm" id="btnDiffAB">Diff A↔B</button>
+            </div>
+
+            <div class="tbl-wrap">
+              <table id="tblRes">
+                <thead>
+                  <tr>
+                    <th data-sort="idx">#</th>
+                    <th data-sort="score">Score</th>
+                    <th data-sort="mos">MOS</th>
+                    <th data-sort="crypto_status">Crypto</th>
+                    <th data-sort="ping_ms">Min</th>
+                    <th data-sort="avg_ms">Avg</th>
+                    <th data-sort="p95_ms">P95</th>
+                    <th data-sort="jitter_ms">Jit</th>
+                    <th data-sort="loss_pct">Loss</th>
+                    <th data-sort="burst_loss">Bst</th>
+                    <th data-sort="port">Port</th>
+                    <th data-sort="name">Location / Server</th>
+                    <th data-sort="ip">IP</th>
+                    <th data-sort="trust_pct">Trust/★</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRes"></tbody>
+              </table>
+            </div>
+
+            <div class="row-nowrap" style="gap:4px; overflow-x:auto;">
+              <button class="btn primary sm" id="btnActConn" data-i18n="btn_connect">Connect / Hot-Swap</button>
+              <button class="btn blue sm" id="btnActQr">QR</button>
+              <button class="btn sm" id="btnActMultiQr">Multi-QR</button>
+              <button class="btn sm" id="btnActCard">Card PNG</button>
+              <button class="btn sm" id="btnActIspRep">ISP Report</button>
+              <button class="btn sm" id="btnActUri">URI</button>
+              <button class="btn sm" id="btnActWifi">Wi-Fi Share</button>
+              <button class="btn sm" id="btnActDuel">Duel</button>
+              <button class="btn sm" id="btnActSoak">30s Soak</button>
+              <button class="btn sm" id="btnActBundle">Bundle ZIP</button>
+              <button class="btn sm" id="btnActCsv">CSV</button>
+              <button class="btn sm" id="btnActPush">Push Router</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 1: DPI & DIAGNOSTICS ==================== -->
+      <section class="page" id="page-1">
+        <div class="grid-2x2">
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">DPI FINGERPRINT &amp; CENSORSHIP ANALYZER</span>
+              <div class="spacer"></div>
+              <button class="btn blue sm" id="btnApplyDpiFix" disabled>Apply Fix</button>
+              <button class="btn primary sm" id="btnRunDpi">Run DPI Analyzer</button>
+            </div>
+            <pre class="out-box" id="outDpi">Diagnoses WHY WireGuard is blocked on your ISP in ~5 seconds:
+• Raw Outbound UDP 53 check
+• Path MTU binary search (1280..1472)
+• Standard WireGuard Type-1 Header vs AmneziaWG 1.5 QUIC+Junk comparison
+• 1-Click Auto-Fix prescription</pre>
+          </div>
+
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">10s SPEED CURVE, READINESS &amp; BEFORE/AFTER</span>
+              <div class="spacer"></div>
+              <button class="btn primary sm" id="btnSpeedCurve">10s Speed Curve</button>
+              <button class="btn blue sm" id="btnReadiness">AI/Game Matrix</button>
+              <button class="btn sm" id="btnSnapBefore">Snap Before</button>
+              <button class="btn sm" id="btnCompareAfter">Compare After</button>
+            </div>
+            <canvas id="speedCanvas" width="600" height="120" style="width:100%; height:62px; border-radius:6px; background:var(--surface); border:1px solid var(--border);"></canvas>
+            <pre class="out-box" id="outHealth">• Click '10s Speed Curve' to catch 3-second DPI throttling traps!
+• Click 'AI/Game Matrix' to test ChatGPT, Claude, Gemini, Riot, Steam, Telegram, GitHub concurrently.</pre>
+          </div>
+
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">MTU, PACKET POLICING, COLO &amp; LEAK CHECK</span>
+              <div class="spacer"></div>
+              <button class="btn sm" id="btnMtu">Auto-MTU</button>
+              <button class="btn sm" id="btnPolicing">64/512/1280B</button>
+              <button class="btn sm" id="btnTlsMtu">TLS MTU</button>
+              <button class="btn sm" id="btnColo">CF Colo</button>
+              <button class="btn sm" id="btnFlushDns">Flush DNS</button>
+              <button class="btn sm" id="btnIpv6">IPv6 Leak</button>
+            </div>
+            <pre class="out-box" id="outDoctor">Test optimal WireGuard MTU, ISP large-packet policing, Cloudflare Edge Colo (FRA/AMS/DXB/IST), TLS MTU sanity, and IPv6 leaks.</pre>
+          </div>
+
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">BUFFERBLOAT &amp; ENCRYPTED DNS (DoH / DoT 853)</span>
+              <div class="spacer"></div>
+              <button class="btn sm" id="btnBufferbloat">Bufferbloat A+..F</button>
+              <button class="btn blue sm" id="btnEncDns">DoH / DoT Bench</button>
+            </div>
+            <pre class="out-box" id="outDnsBloat">Measure Idle vs Loaded Bufferbloat grade or benchmark Encrypted DNS-over-HTTPS (DoH) &amp; DNS-over-TLS (TCP 853).</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: GAMING & ANTI-SANCTION DNS ==================== -->
+      <section class="page" id="page-2">
+        <div class="card" style="flex:1.1; min-height:0;">
+          <div class="row">
+            <span class="sec-title">DEDICATED GAME SERVER ROUTE PROFILER (P50 / P95 / P99 &amp; BURST LOSS)</span>
+            <div class="spacer"></div>
+            <select id="selGamePreset" style="min-width:240px;">
+              <option>Valorant / Riot (EU &amp; Middle East)</option>
+              <option>CS2 / Valve Steam (EU &amp; Dubai)</option>
+              <option>Fortnite / AWS Gaming</option>
+              <option>Call of Duty / EA FC / PSN</option>
+              <option>Telegram DCs &amp; Social</option>
+            </select>
+            <button class="btn primary sm" id="btnRunGame">▶ Profile Routes</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Grade</th><th>Game Server / DC</th><th>Endpoint</th><th>Avg</th><th>P50</th><th>P95</th><th>P99</th><th>Jitter</th><th>Loss</th><th>Burst</th></tr></thead>
+              <tbody id="tbodyGame"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1; min-height:0;">
+          <div class="row">
+            <span class="sec-title">ANTI-SANCTION &amp; GAMING DNS SWITCHER (1-CLICK WINDOWS ADAPTER DNS)</span>
+            <div class="spacer"></div>
+            <button class="btn blue sm" id="btnBenchSanction">▶ Benchmark All DNS</button>
+            <button class="btn primary sm" id="btnApplyWinDns">Apply Selected to Windows</button>
+            <button class="btn danger sm" id="btnRestoreDhcp">Restore DHCP</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Provider</th><th>Primary DNS</th><th>Secondary DNS</th><th>UDP 53 Ping</th></tr></thead>
+              <tbody id="tbodySanction"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: CIDR, WARP & AWG TOOLS ==================== -->
+      <section class="page" id="page-3">
+        <div class="card">
+          <div class="row">
+            <span class="sec-title">SMART 2-STAGE CIDR &amp; CLOUDFLARE WARP CLEAN IP SCANNER (IPv4 + IPv6)</span>
+            <div class="spacer"></div>
+            <select id="selWarpPreset">
+              <option value="sample">Cloudflare Quick Sample (/26 x 2)</option>
+              <option value="core">Cloudflare WARP Core (/24 x 4)</option>
+              <option value="ext">Cloudflare WARP Extended (188.114.96-99)</option>
+              <option value="v6">Cloudflare IPv6 WARP (2606:4700:d0 &amp; d1)</option>
+            </select>
+            <button class="btn sm" id="btnLoadWarpPreset">Load Preset</button>
+            <button class="btn blue sm" id="btnRegWarp">Register Free WARP</button>
+            <button class="btn primary sm" id="btnScanCidr">▶ Scan CIDR / WARP</button>
+          </div>
+          <div class="row">
+            <span class="c-mut">Peer PubKey:</span>
+            <input type="text" id="edCidrPub" class="mono" style="flex:2;" value="bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=" />
+            <span class="c-mut">Ports:</span>
+            <input type="text" id="edCidrPorts" class="mono" style="flex:1;" value="2408, 1701, 500, 4500, 854, 859" />
+          </div>
+          <textarea id="txtCidr" rows="3">162.159.192.0/26
+162.159.193.0/26</textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">AMNEZIAWG AUTO-TUNER &amp; KEY AUDITOR</span>
+              <div class="spacer"></div>
+              <button class="btn sm" id="btnAuditKeys">Audit Keys</button>
+              <button class="btn sm" id="btnApplyTuner" disabled>Apply Winner</button>
+              <button class="btn primary sm" id="btnRunTuner">▶ Run Auto-Tuner</button>
+            </div>
+            <pre class="out-box" id="outTuner">Benchmarks 6 WireGuard / AmneziaWG 1.5 CPS (QUIC/DNS) profiles live on your ISP, or audits which PrivateKeys are ACTIVE vs EXPIRED via Noise_IKpsk2.</pre>
+          </div>
+
+          <div class="card">
+            <div class="row">
+              <span class="sec-title">X25519 KEYGEN, VALIDATOR &amp; CONVERTER HUB</span>
+              <div class="spacer"></div>
+              <button class="btn sm" id="btnDerivePub">Derive Pub</button>
+              <button class="btn blue sm" id="btnKeygen">Generate Keys</button>
+            </div>
+            <div class="row"><span class="c-mut" style="width:76px;">PrivateKey:</span><input type="text" id="edKgPriv" class="mono" style="flex:1;" /><button class="btn sm" onclick="copyVal('edKgPriv',true)">Copy</button></div>
+            <div class="row"><span class="c-mut" style="width:76px;">PublicKey:</span><input type="text" id="edKgPub" class="mono" style="flex:1;" /><button class="btn sm" onclick="copyVal('edKgPub',false)">Copy</button></div>
+            <div class="row"><span class="c-mut" style="width:76px;">Preshared:</span><input type="text" id="edKgPsk" class="mono" style="flex:1;" /><button class="btn sm" onclick="copyVal('edKgPsk',true)">Copy</button></div>
+            <div class="row" style="margin-top:6px;">
+              <button class="btn sm" id="btnValidateCfgs" style="flex:1; justify-content:center;">Config Health Validator</button>
+              <button class="btn primary sm" id="btnOpenConverter" style="flex:1; justify-content:center;">Universal Converter Hub</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: ROUTER, AWG & MULTI-HOP ==================== -->
+      <section class="page" id="page-4">
+        <div class="grid-2">
+          <div class="card" style="overflow:auto;">
+            <span class="sec-title">CONFIG CUSTOMIZATION, SPLIT-TUNNEL &amp; AMNEZIAWG</span>
+            <div class="row">
+              <span class="c-mut">DNS:</span>
+              <select id="selDns">
+                <option>Cloudflare (1.1.1.1)</option><option>Google (8.8.8.8)</option><option>AdGuard Ad-Block</option>
+                <option>Quad9 (9.9.9.9)</option><option>ControlD (76.76.2.0)</option><option>Keep Original</option><option>Custom</option>
+              </select>
+              <input type="text" id="edCustomDns" class="mono" style="flex:1;" value="1.1.1.1, 1.0.0.1" />
+            </div>
+            <div class="row">
+              <span class="c-mut">MTU:</span>
+              <select id="selMtu"><option>Auto</option><option>1280</option><option>1320</option><option>1360</option><option>1380</option><option>1420</option></select>
+              <label class="chk"><input type="checkbox" id="chkLanBypass" checked /> LAN Bypass</label>
+              <label class="chk"><input type="checkbox" id="chkIranBypass" /> Iran IP Bypass</label>
+            </div>
+            <div class="row">
+              <span class="c-mut">Excludes:</span>
+              <input type="text" id="edSplitEx" class="mono" style="flex:1;" placeholder="185.51.200.0/24, 1.2.3.4/32" />
+            </div>
+            <div class="row">
+              <span class="c-mut">Domain→CIDR:</span>
+              <input type="text" id="edDomResolve" class="mono" style="flex:1;" placeholder="digikala.com, shaparak.ir" />
+              <button class="btn sm" id="btnResolveDom">Resolve &amp; Add</button>
+            </div>
+
+            <div class="row" style="margin-top:4px;">
+              <label class="chk"><input type="checkbox" id="chkAwg" /> <b>AmneziaWG Anti-DPI (1.0/1.5/2.0)</b></label>
+              <div class="spacer"></div>
+              <button class="btn sm" id="btnRandAwg">🎲 Randomize Valid AWG</button>
+            </div>
+            <div class="mono c-mut" id="lblAwgStealth" style="font-size:11px;">AWG Stealth: Standard WireGuard</div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">Jc</span><input type="text" id="awg_Jc" class="mono" style="width:100%;" value="4" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">Jmin</span><input type="text" id="awg_Jmin" class="mono" style="width:100%;" value="40" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">Jmax</span><input type="text" id="awg_Jmax" class="mono" style="width:100%;" value="70" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">S1</span><input type="text" id="awg_S1" class="mono" style="width:100%;" value="0" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">S2</span><input type="text" id="awg_S2" class="mono" style="width:100%;" value="0" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">H1</span><input type="text" id="awg_H1" class="mono" style="width:100%;" value="1" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">H2</span><input type="text" id="awg_H2" class="mono" style="width:100%;" value="2" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">H3</span><input type="text" id="awg_H3" class="mono" style="width:100%;" value="3" /></div>
+              <div class="row-nowrap"><span class="c-mut" style="width:32px;">H4</span><input type="text" id="awg_H4" class="mono" style="width:100%;" value="4" /></div>
+            </div>
+            <div class="row">
+              <span class="c-mut">CPS I1:</span>
+              <select id="selCpsPreset">
+                <option value="">None (Junk Only)</option>
+                <option value="<b 0xc30000000108><r 8><b 0x08><r 8><b 0x00><r 48>">QUIC / HTTP3 Mimicry</option>
+                <option value="<r 2><b 0x010000010000000000000a636c6f7564666c61726503636f6d0000010001>">DNS Query Mimicry</option>
+                <option value="<b 0x000100002112a442><r 12>">STUN / WebRTC Voice</option>
+                <option value="<b 0x8078><r 2><t><r 24>">Discord RTP Voice</option>
+              </select>
+              <input type="text" id="awg_I1" class="mono" style="flex:1;" placeholder="AWG 1.5 I1 template" />
+            </div>
+
+            <span class="sec-title" style="margin-top:4px;">MULTI-HOP WG → WARP CLEAN IP CHAIN</span>
+            <label class="chk"><input type="checkbox" id="chkMultiHop" /> Chain Scanned WG → Cloudflare WARP Clean Exit (Sing-box / Mihomo)</label>
+            <div class="row"><span class="c-mut">WARP Priv:</span><input type="text" id="edWarpPriv" class="mono" style="flex:1;" placeholder="Click 'Register Free WARP' in CIDR tab" /></div>
+            <div class="row">
+              <span class="c-mut">Address:</span><input type="text" id="edWarpAddr" class="mono" style="flex:1;" value="172.16.0.2/32" />
+              <span class="c-mut">Reserved:</span><input type="text" id="edWarpRes" class="mono" style="width:95px;" value="0,0,0" />
+            </div>
+            <button class="btn primary" id="btnSaveCfg" style="justify-content:center;">Save Config &amp; Split-Tunnel Preferences</button>
+          </div>
+
+          <div class="card">
+            <span class="sec-title">MIKROTIK PUSH, ROLLBACK &amp; UNIVERSAL EXPORTERS</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+              <input type="text" id="edRtrHost" placeholder="Router IP (192.168.88.1)" value="192.168.88.1" />
+              <input type="text" id="edRtrPort" placeholder="Port (443)" value="443" />
+              <input type="text" id="edRtrUser" placeholder="Username (admin)" value="admin" />
+              <input type="password" id="edRtrPass" placeholder="Password (DPAPI)" />
+              <input type="text" id="edRtrIface" placeholder="WG Interface (wireguard1)" value="wireguard1" />
+              <input type="text" id="edRtrComment" placeholder="Peer Comment (wg-scanner)" value="wg-scanner" />
+            </div>
+            <div class="row">
+              <select id="selRtrMethod"><option>REST API (HTTPS)</option><option>REST API (HTTP)</option><option>SSH</option></select>
+              <button class="btn primary sm" id="btnPushRtr">Push Selected</button>
+              <button class="btn warn sm" id="btnRollbackRtr">↩ Rollback</button>
+              <button class="btn blue sm" id="btnRefreshExp">Refresh</button>
+              <label class="chk"><input type="checkbox" id="chkDiverse" checked /> Diverse Pool</label>
+            </div>
+            <div class="subtabs" id="expSubtabs">
+              <button class="subtab active" data-exp="router">MikroTik / OpenWrt</button>
+              <button class="subtab" data-exp="failover">Netwatch Failover</button>
+              <button class="subtab" data-exp="singbox">Sing-box / Hiddify</button>
+              <button class="subtab" data-exp="mihomo">Clash / Mihomo</button>
+              <button class="subtab" data-exp="xray">Xray / v2rayN</button>
+              <button class="subtab" data-exp="wow">WARP-in-WARP</button>
+            </div>
+            <pre class="out-box" id="outExport">Run a scan to auto-populate all 6 universal router &amp; client exporters.</pre>
+            <div class="row">
+              <button class="btn sm" id="btnCopyExp">Copy Active Tab</button>
+              <button class="btn primary sm" id="btnSaveExp">Save Active Tab to File</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 5: WORLD MAP & HEATMAP ==================== -->
+      <section class="page" id="page-5">
+        <div class="card" style="padding:7px;">
+          <canvas id="worldCanvas" width="1100" height="310" style="width:100%; height:180px; border-radius:8px; cursor:pointer;"></canvas>
+        </div>
+        <div class="card">
+          <div class="row">
+            <span class="sec-title">ISP ADVISOR &amp; LIVE 24H PORT REACHABILITY HEATMAP</span>
+            <div class="spacer"></div>
+            <button class="btn danger sm" id="btnClearHist">Clear History</button>
+            <button class="btn sm" id="btnRefreshHist">Refresh</button>
+          </div>
+          <pre class="out-box" id="outIspAdvisor" style="flex:none; max-height:66px; color:var(--accent);"></pre>
+          <canvas id="heatmapCanvas" width="1100" height="220" style="width:100%; height:128px; border-radius:7px; background:var(--surface); border:1px solid var(--border);"></canvas>
+        </div>
+        <div class="card" style="flex:1; min-height:0;">
+          <span class="sec-title">SCAN HISTORY LOG</span>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Date &amp; Time</th><th>ISP</th><th>Time</th><th>Combos</th><th>Locs</th><th>Top Result</th></tr></thead>
+              <tbody id="tbodyHist"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 6: SETTINGS & VAULT ==================== -->
+      <section class="page" id="page-6">
+        <div class="grid-2">
+          <div class="card" style="overflow:auto;">
+            <span class="sec-title">THEME &amp; QUANTUM SCANNER ENGINE TUNING</span>
+            <div class="row">
+              <span class="c-mut">Cyber-Glass Theme:</span>
+              <select id="selTheme">
+                <option>Cyber Matrix</option><option>Ocean Neon</option><option>Amethyst Pulse</option>
+                <option>Solar Amber</option><option>Crimson Ops</option>
+              </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 110px; gap:6px; align-items:center;">
+              <span>Packet Rate (packets/sec):</span><input type="number" id="set_rate_pps" value="350" />
+              <span>Final Wait Timeout (s):</span><input type="number" step="0.1" id="set_timeout_s" value="2.0" />
+              <span>Fast-Skip After N Servers:</span><input type="number" id="set_fast_skip_after" value="30" />
+              <span>Stability Test Top N:</span><input type="number" id="set_stability_top_n" value="14" />
+              <span>Stability Extra Probes:</span><input type="number" id="set_stability_probes" value="5" />
+              <span>Quality Guard Max Ping (ms):</span><input type="number" id="set_quality_guard_max_ms" value="260" />
+            </div>
+            <label class="chk"><input type="checkbox" id="chkSmartPorts" checked /> Smart Port Intelligence (ISP + Hour History)</label>
+            <label class="chk"><input type="checkbox" id="chkStealthPacing" /> Stealth Anti-IDS Pacing (Cross-Port Shuffle + ±35% Jitter)</label>
+            <label class="chk"><input type="checkbox" id="chkNativePorts" checked /> Native Endpoint Port Mode (probe each .conf's own port)</label>
+            <label class="chk"><input type="checkbox" id="chkQgVerified" checked /> Quality Guard: Sniper/Watchdog Verified-Only</label>
+            <div class="row" style="margin-top:6px;">
+              <button class="btn primary" id="btnSaveAll">Save All Settings</button>
+              <button class="btn sm" id="btnClearBl">Clear Blacklist</button>
+            </div>
+          </div>
+
+          <div class="card" style="overflow:auto;">
+            <span class="sec-title">AUTOMATION, SAFE MODE, PRIVACY &amp; ENCRYPTED VAULT</span>
+            <label class="chk"><input type="checkbox" id="chkHotSwap" checked /> Seamless &lt;100ms Hot-Swap (uses wg.exe set when Admin)</label>
+            <label class="chk"><input type="checkbox" id="chkSafeMode" checked /> Process-Aware Safe Mode (protect active games / OBS)</label>
+            <label class="chk"><input type="checkbox" id="chkAutoClearClip" checked /> Auto-Clear Sensitive Clipboard after 30s</label>
+            <label class="chk"><input type="checkbox" id="chkCompactRows" /> Compact Table Rows Density</label>
+            <label class="chk"><input type="checkbox" id="chkStartup" /> Run Minimized at Windows Startup</label>
+            <span class="c-mut" style="font-size:11.5px;">Safe Mode Protected Processes (.exe):</span>
+            <input type="text" id="edSafeProcs" class="mono" />
+
+            <span class="sec-title" style="margin-top:10px;">ENCRYPTED VAULT BACKUP (ChaCha20-Poly1305 + PBKDF2-200K)</span>
+            <p class="c-mut" style="font-size:11.5px;">Encrypts all profiles, favorites, router passwords, WARP keys &amp; ISP history into a portable .wgvault file.</p>
+            <div class="row">
+              <button class="btn blue" id="btnExportVault">Export Encrypted Vault</button>
+              <button class="btn" id="btnImportVault">Restore Vault Backup</button>
+            </div>
+            <div class="mono c-mut" id="lblZeroClutterInfo" style="margin-top:auto; font-size:10.5px; padding-top:8px; border-top:1px solid var(--border);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Event Console Drawer -->
+      <div class="console-drawer" id="consoleDrawer">
+        <div class="row">
+          <span class="sec-title">LIVE RUST PACKET &amp; EVENT CONSOLE</span>
+          <div class="spacer"></div>
+          <button class="btn sm" onclick="document.getElementById('consoleLog').textContent=''">Clear</button>
+          <button class="btn sm" onclick="document.getElementById('consoleDrawer').classList.remove('open')">Hide</button>
+        </div>
+        <div class="console-log" id="consoleLog"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div class="ctx-menu" id="ctxMenu"></div>
+
+  <!-- Universal Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-box" id="toastBox"></div>
+
+  <script src="visuals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

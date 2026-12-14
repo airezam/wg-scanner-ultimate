@@ -1,0 +1,18 @@
+# Rust / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/gen/
+/dist/
+*.exe
+*.msi
+*.pdb
+*.log
+
+# User sensitive configs, vaults, and local data (Zero-Clutter safeguard)
+*.conf
+*.wgvault
+*.zip
+settings.json
+scan_history.json
+.env
+.DS_Store
+Thumbs.db
