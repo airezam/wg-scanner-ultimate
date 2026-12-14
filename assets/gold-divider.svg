@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 24" width="1200" height="24" fill="none">
+  <style>
+    @keyframes glide {
+      0% { transform: translateX(-260px); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(1200px); opacity: 0; }
+    }
+    .beam { animation: glide 4.5s ease-in-out infinite; }
+  </style>
+  <defs>
+    <linearGradient id="divGrad" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05060a" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#d9ab5c" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#00e676" stop-opacity="0.95"/>
+      <stop offset="78%" stop-color="#d9ab5c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#05060a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8e3b0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f8e3b0" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#00e676" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="11" width="1200" height="2" rx="1" fill="url(#divGrad)"/>
+  <rect x="0" y="10" width="220" height="4" rx="2" fill="url(#spark)" class="beam"/>
+  <polygon points="600,5 607,12 600,19 593,12" fill="#f8e3b0"/>
+</svg>

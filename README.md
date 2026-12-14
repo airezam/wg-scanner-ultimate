@@ -22,6 +22,8 @@
 <br />
 
 [![Download Portable EXE](https://img.shields.io/badge/⬇️_DOWNLOAD_WGScannerUltimate__v1.0.exe_(6.76_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
+&nbsp;
+[![Live Showcase Website](https://img.shields.io/badge/🌐_LIVE_INTERACTIVE_WEBSITE-d9ab5c?style=for-the-badge&logo=githubpages&logoColor=05060a)](https://airezam.github.io/wg-scanner-ultimate/)
 
 <br />
 
@@ -42,7 +44,15 @@
 
 </div>
 
----
+<img src="assets/gold-divider.svg" width="100%" alt="" />
+
+## 💎 Quantum Apex at a Glance
+
+<div align="center">
+  <img src="assets/bento-grid.svg" alt="WG Scanner Ultimate Quantum Apex Highlights" width="96%" />
+</div>
+
+<img src="assets/gold-divider.svg" width="100%" alt="" />
 
 ## 🖥️ Cyber-SOC Dashboard Preview
 
@@ -196,24 +206,25 @@ cargo build --release
 
 Output standalone binary: `src-tauri\target\release\wg-scanner-ultimate.exe`
 
----
-
-## 👨‍💻 Creator & Connect
+<img src="assets/gold-divider.svg" width="100%" alt="" />
 
 <div align="center">
 
-### **Alireza Derakhshani**
-*Creator & Lead Developer*
+<a href="https://github.com/airezam">
+  <img src="assets/footer.svg" alt="Alireza Derakhshani — @airezvm" width="100%" />
+</a>
+
+<br />
 
 [![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/airezvm)
 &nbsp;
 [![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/airezam)
 &nbsp;
 [![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/airezam)
+&nbsp;
+[![Website](https://img.shields.io/badge/Website-Live_Showcase-d9ab5c?style=for-the-badge)](https://airezam.github.io/wg-scanner-ultimate/)
 
 <br />
-
-*made with ❤️ by [@airezvm](https://t.me/airezvm) • Released under the [MIT License](LICENSE)*
 
 ⭐ **If you find this project useful, please give it a Star on GitHub!**
 

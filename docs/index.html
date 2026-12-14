@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WG Scanner Ultimate v1.0 — Quantum Apex (Rust + Tauri v2) | Alireza Derakhshani</title>
+  <meta name="description" content="Ultra-fast 100% Pure-Rust WireGuard, AmneziaWG 2.0 & Cloudflare WARP Scanner, DPI Analyzer, and Direct Tunnel Manager for Windows (6.76 MB Portable EXE) by Alireza Derakhshani (@airezvm)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060a;
+      --surface: #0b0f18;
+      --card: rgba(13, 19, 32, 0.78);
+      --border: rgba(217, 171, 92, 0.24);
+      --border-em: rgba(0, 230, 118, 0.35);
+      --gold: #f8e3b0;
+      --gold2: #d9ab5c;
+      --em: #00e676;
+      --blue: #38bdf8;
+      --pink: #f472b6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Vazirmatn', system-ui, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    html[dir="rtl"] body { font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+
+    /* Background Canvas */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Luxury Glass Navbar */
+    nav {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      margin: 14px auto 0;
+      max-width: 1140px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: rgba(8, 12, 22, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--em));
+      box-shadow: 0 0 14px var(--em);
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      transition: all 0.22s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 8px 28px rgba(217, 171, 92, 0.22); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f8e3b0 0%, #d9ab5c 50%, #00e676 100%);
+      color: #05080f;
+      border: none;
+      box-shadow: 0 10px 32px rgba(0, 230, 118, 0.26);
+    }
+    .btn-gold:hover { box-shadow: 0 14px 40px rgba(248, 227, 176, 0.36); color: #05080f; }
+    .btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 9px; }
+
+    /* Hero Section */
+    .hero {
+      padding: 76px 0 44px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(217, 171, 92, 0.45);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 22px;
+    }
+    .pill .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--em);
+      box-shadow: 0 0 10px var(--em);
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 66px);
+      font-weight: 800;
+      letter-spacing: -1.4px;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      background: linear-gradient(95deg, #ffffff 10%, var(--gold) 55%, var(--em) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 760px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18.5px);
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .live-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .live-meta strong { color: var(--gold); }
+
+    /* Showcase Frame */
+    .showcase {
+      margin: 34px auto 68px;
+      padding: 12px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(217, 171, 92, 0.24), rgba(0, 230, 118, 0.16), rgba(56, 189, 248, 0.2));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+    }
+    .showcase img {
+      display: block;
+      width: 100%;
+      border-radius: 14px;
+    }
+
+    /* Section Header */
+    .sec-head { text-align: center; margin-bottom: 34px; }
+    .sec-tag {
+      color: var(--gold2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+    .sec-head h2 {
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 72px;
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      transition: transform 0.24s, border-color 0.24s, box-shadow 0.24s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-em);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    }
+    .metric-val {
+      font-size: 38px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold), var(--em));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+      margin: 8px 0;
+    }
+    .card-k { font-size: 11px; letter-spacing: 1.6px; color: var(--gold2); font-weight: 700; text-transform: uppercase; }
+    .card p { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+
+    /* Benchmark Bars */
+    .bench-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 72px;
+    }
+    .bench-row { margin-bottom: 20px; }
+    .bench-row:last-child { margin-bottom: 0; }
+    .bench-lbl { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+    .bar-track { height: 12px; background: rgba(30, 41, 59, 0.75); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+    .bar-rust { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold2), var(--em)); }
+    .bar-py { height: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.35); }
+
+    /* Feature Tabs */
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 15, 24, 0.85);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(217, 171, 92, 0.12);
+    }
+    .tab-panel { display: none; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 72px; }
+    .tab-panel.active { display: grid; }
+    .feat-item {
+      background: var(--card);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .feat-item h4 { font-size: 15.5px; color: var(--gold); margin-bottom: 6px; }
+    .feat-item p { font-size: 13.5px; color: var(--muted); }
+
+    /* SHA Box */
+    .sha-box {
+      background: rgba(9, 14, 25, 0.92);
+      border: 1px solid var(--border-em);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 72px;
+    }
+    .sha-code {
+      font-size: 12.5px;
+      color: var(--em);
+      word-break: break-all;
+    }
+
+    /* Developer Luxury Card */
+    .dev-card {
+      background: linear-gradient(135deg, rgba(13, 19, 32, 0.92), rgba(7, 20, 22, 0.92));
+      border: 1px solid rgba(217, 171, 92, 0.45);
+      border-radius: 24px;
+      padding: 38px 28px;
+      text-align: center;
+      margin-bottom: 56px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+    }
+    .avatar {
+      width: 78px; height: 78px; margin: 0 auto 16px;
+      border-radius: 50%;
+      background: #070b12;
+      border: 2.5px solid var(--gold2);
+      display: grid; place-items: center;
+      font-size: 28px; font-weight: 800; color: var(--gold);
+      box-shadow: 0 0 32px rgba(217, 171, 92, 0.28);
+    }
+    .soc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+    footer {
+      text-align: center;
+      padding: 22px 0 42px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 99;
+      background: #0c1821; border: 1px solid var(--em); color: var(--em);
+      padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 13px;
+      opacity: 0; transform: translateY(10px); transition: all 0.25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .bento { grid-template-columns: 1fr; }
+      .tab-panel { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <nav>
+    <a class="brand" href="#">
+      <span class="brand-dot"></span>
+      <span>WG Scanner Ultimate</span>
+      <span class="mono" style="font-size:11px;color:var(--gold);background:rgba(217,171,92,.14);padding:2px 8px;border-radius:99px;">v1.0 RUST</span>
+    </a>
+    <div class="nav-links">
+      <a href="#metrics" data-i18n="nav_metrics">Benchmarks</a>
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#download" data-i18n="nav_download">Download</a>
+      <a href="#creator" data-i18n="nav_creator">Creator</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-sm" id="btnLang">🇮🇷 فارسی</button>
+      <a class="btn btn-sm btn-gold" href="https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe" data-i18n="btn_dl_short">Download 6.76 MB</a>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill mono"><span class="pulse"></span> <span data-i18n="hero_pill">100% PURE RUST + TAURI v2 • QUANTUM APEX</span></div>
+      <h1 data-i18n="hero_title">WG Scanner Ultimate v1.0</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Ultra-fast cryptographic WireGuard, AmneziaWG 2.0 &amp; Cloudflare WARP scanner, deep DPI analyzer, and instant &lt;100ms Hot-Swap tunnel manager in a single 6.76 MB zero-clutter Windows binary.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe" data-i18n="cta_dl">⬇ Download Portable EXE (6.76 MB)</a>
+        <a class="btn" href="https://github.com/airezam/wg-scanner-ultimate" target="_blank" rel="noopener" data-i18n="cta_gh">★ View Source on GitHub</a>
+        <a class="btn" href="https://t.me/airezvm" target="_blank" rel="noopener">✈ Telegram @airezvm</a>
+      </div>
+      <div class="live-meta mono">
+        <span>Release: <strong>v1.0.0</strong></span>
+        <span>Stars: <strong id="ghStars">--</strong></span>
+        <span>Downloads: <strong id="ghDls">--</strong></span>
+        <span>Crypto: <strong style="color:var(--em);">Noise_IKpsk2 OpenSSL KAT ✓</strong></span>
+      </div>
+
+      <div class="showcase">
+        <img src="https://raw.githubusercontent.com/airezam/wg-scanner-ultimate/main/assets/ui-showcase.svg" alt="WG Scanner Ultimate Cyber-SOC Dashboard" />
+      </div>
+    </section>
+
+    <section id="metrics">
+      <div class="sec-head">
+        <div class="sec-tag mono" data-i18n="sec_bento_tag">QUANTUM APEX NUMBERS</div>
+        <h2 data-i18n="sec_bento_title">Engineered for Speed, Truth &amp; Zero Clutter</h2>
+      </div>
+      <div class="bento">
+        <div class="card">
+          <div class="card-k mono">BINARY SIZE</div>
+          <div class="metric-val mono">6.76 MB</div>
+          <p data-i18n="b1">7.5× smaller than legacy Python builds (50.6 MB). Zero installer, zero Python runtime.</p>
+        </div>
+        <div class="card">
+          <div class="card-k mono">AUTHENTIC CRYPTO</div>
+          <div class="metric-val mono">Noise_IKpsk2</div>
+          <p data-i18n="b2">Verified byte-for-byte against OpenSSL + RFC 7693 BLAKE2s. Catches fake DPI replies instantly.</p>
+        </div>
+        <div class="card">
+          <div class="card-k mono">LIVE TUNNEL</div>
+          <div class="metric-val mono">&lt; 100 ms</div>
+          <p data-i18n="b3">Instant wg.exe Hot-Swap + bulletproof Windows Firewall Kill-Switch that auto-disarms on exit.</p>
+        </div>
+        <div class="card">
+          <div class="card-k mono">ASYNC ENGINE</div>
+          <div class="metric-val mono">5× Faster</div>
+          <p data-i18n="b4">Multi-socket Tokio UDP + deadline pacing bypasses Windows' 15.6ms sleep quantization wall.</p>
+        </div>
+        <div class="card">
+          <div class="card-k mono">PRIVACY &amp; STORAGE</div>
+          <div class="metric-val mono">0 Files</div>
+          <p data-i18n="b5">Zero files beside the .exe. Secrets encrypted with Windows DPAPI + .wgvault backups.</p>
+        </div>
+        <div class="card">
+          <div class="card-k mono">ECOSYSTEM</div>
+          <div class="metric-val mono">8+ Clients</div>
+          <p data-i18n="b6">AmneziaWG 2.0, Sing-box Multi-Hop, Clash Mihomo, Xray, MikroTik REST/SSH, OpenWrt &amp; LAN QR.</p>
+        </div>
+      </div>
+
+      <div class="bench-box">
+        <div class="bench-row">
+          <div class="bench-lbl"><span data-i18n="bm1">Portable Binary Size (Smaller is better)</span><span class="mono" style="color:var(--em);">Rust 6.76 MB vs Python 50.6 MB</span></div>
+          <div class="bar-track"><div class="bar-rust" style="width:13.3%"></div></div>
+          <div class="bar-track"><div class="bar-py" style="width:100%"></div></div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lbl"><span data-i18n="bm2">Cold Startup Speed</span><span class="mono" style="color:var(--gold);">Rust &lt;0.3s vs Python ~3.2s</span></div>
+          <div class="bar-track"><div class="bar-rust" style="width:9.5%"></div></div>
+          <div class="bar-track"><div class="bar-py" style="width:100%"></div></div>
+        </div>
+        <div class="bench-row">
+          <div class="bench-lbl"><span data-i18n="bm3">Real Windows UDP Pacing Throughput (350 pps target)</span><span class="mono" style="color:var(--blue);">Deadline Pacing ~350 pps vs Naive Sleep ~64 pps</span></div>
+          <div class="bar-track"><div class="bar-rust" style="width:100%"></div></div>
+          <div class="bar-track"><div class="bar-py" style="width:18.3%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <div class="sec-tag mono" data-i18n="sec_feat_tag">CAPABILITIES</div>
+        <h2 data-i18n="sec_feat_title">Everything in One Cyber-SOC Cockpit</h2>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="t1" data-i18n="tab1">🔬 Scanner &amp; Anti-DPI</button>
+        <button class="tab-btn" data-tab="t2" data-i18n="tab2">🛡️ Tunnel &amp; Security</button>
+        <button class="tab-btn" data-tab="t3" data-i18n="tab3">🎮 Gaming &amp; DNS</button>
+        <button class="tab-btn" data-tab="t4" data-i18n="tab4">📦 Importer &amp; Exporters</button>
+      </div>
+
+      <div class="tab-panel active" id="t1">
+        <div class="feat-item"><h4 data-i18n="f1_t">Authentic Noise_IKpsk2 Verification</h4><p data-i18n="f1_d">Real X25519 + BLAKE2s + ChaCha20-Poly1305 handshakes separating VERIFIED endpoints from COOKIE and SPOOFED DPI traps.</p></div>
+        <div class="feat-item"><h4 data-i18n="f2_t">AmneziaWG 1.0 / 1.5 / 2.0 + Auto-Tuner</h4><p data-i18n="f2_d">Full Jc/Jmin/Jmax/S1/S2/H1-H4/I1 CPS crafting (QUIC/DNS/HTTP3), Shannon entropy analyzer, and 6-profile Auto-Tuner.</p></div>
+        <div class="feat-item"><h4 data-i18n="f3_t">Precision Telemetry &amp; MOS Ranking</h4><p data-i18n="f3_d">IQR Trimmed Mean, RFC 3550 Jitter, P50/P95/P99, Burst Loss, ITU-T MOS score, and Historical Trust %.</p></div>
+        <div class="feat-item"><h4 data-i18n="f4_t">Smart 2-Stage CIDR / WARP &amp; 32-Port Matrix</h4><p data-i18n="f4_d">Default ports (443, 80, 53, 123, 1194, 51820, 65142), 18-Port Discovery, Neighbor /24 Hunt, and Stealth Anti-IDS Pacing.</p></div>
+      </div>
+      <div class="tab-panel" id="t2">
+        <div class="feat-item"><h4 data-i18n="f5_t">&lt;100ms Live Hot-Swap</h4><p data-i18n="f5_d">Switch WireGuard servers and ports instantaneously via wg.exe set without dropping the Windows tunnel adapter.</p></div>
+        <div class="feat-item"><h4 data-i18n="f6_t">Bulletproof Windows Firewall Kill-Switch</h4><p data-i18n="f6_d">Mathematically subtracts your active WireGuard endpoint IP and LAN ranges from outbound block rules and auto-disarms on exit.</p></div>
+        <div class="feat-item"><h4 data-i18n="f7_t">Zero-Clutter + DPAPI + .wgvault</h4><p data-i18n="f7_d">Never leaves a single file next to the .exe. Secrets protected by Windows DPAPI and portable ChaCha20-Poly1305 vaults.</p></div>
+        <div class="feat-item"><h4 data-i18n="f8_t">Process-Aware Safe Mode &amp; Panic Hotkey</h4><p data-i18n="f8_d">Protects active games/calls from watchdog switches, plus Shift+Esc Panic Disconnect &amp; Ctrl+P Streamer Privacy Mode.</p></div>
+      </div>
+      <div class="tab-panel" id="t3">
+        <div class="feat-item"><h4 data-i18n="f9_t">Concurrent Anti-Sanction &amp; DoH/DoT Benchmark</h4><p data-i18n="f9_d">Parallel benchmark for Shecan, Electro, Radar, 403, Begzar, Cloudflare, Quad9 with 1-click Windows Adapter DNS switcher.</p></div>
+        <div class="feat-item"><h4 data-i18n="f10_t">10s Speed Curve &amp; DPI Fingerprinter</h4><p data-i18n="f10_d">Detects 3-second ISP throttling traps, Auto-MTU binary search, Packet Policing (64/512/1280B), and 1-Click Auto-Fix.</p></div>
+        <div class="feat-item"><h4 data-i18n="f11_t">Game Route Profiler &amp; Bufferbloat A+..F</h4><p data-i18n="f11_d">Dedicated route profiling for Valorant, CS2, Warzone, Dota 2, LoL, Fortnite, Apex, and PUBG with P99 &amp; Burst Loss grades.</p></div>
+        <div class="feat-item"><h4 data-i18n="f12_t">Live Duel Oscilloscope &amp; 30s Soak Test</h4><p data-i18n="f12_d">Compare up to 3 servers head-to-head every second, run 30s soak tests, and inspect Visual Hop-by-Hop Traceroute bottlenecks.</p></div>
+      </div>
+      <div class="tab-panel" id="t4">
+        <div class="feat-item"><h4 data-i18n="f13_t">Native Drag &amp; Drop + Telegram Post Extractor</h4><p data-i18n="f13_d">Drop folders, .zip packs, .conf files, or paste messy Persian Telegram channels, subscription links, and wireguard:// URIs.</p></div>
+        <div class="feat-item"><h4 data-i18n="f14_t">Sing-box, Clash Mihomo &amp; Xray Multi-Hop</h4><p data-i18n="f14_d">Export failover packs with WG→WARP Multi-Hop, WARP-in-WARP, LAN/Iran split-tunnel bypass, and 1-click Free WARP registration.</p></div>
+        <div class="feat-item"><h4 data-i18n="f15_t">MikroTik REST/SSH Push + Rollback + OpenWrt</h4><p data-i18n="f15_d">Update RouterOS v7 peers directly with 1-click rollback snapshots, Netwatch auto-failover scripts, and OpenWrt UCI configs.</p></div>
+        <div class="feat-item"><h4 data-i18n="f16_t">LAN 60s Wi-Fi Quick Share &amp; PNG Card Studio</h4><p data-i18n="f16_d">Beam ZIP bundles to phones over LAN via tokenized 60s QR codes, plus Telegram Share Card PNGs and Multi-QR Contact Sheets.</p></div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="sha-box">
+        <div>
+          <div class="card-k mono" style="margin-bottom:4px;" data-i18n="sha_lbl">OFFICIAL RELEASE SHA-256 CHECKSUM (v1.0.0)</div>
+          <div class="sha-code mono" id="shaVal">CB33FBABB59E52ABC776D9C2BC86AC01BA87D732E114224996CCE7B495953744</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnCopySha" data-i18n="btn_copy_sha">Copy SHA-256</button>
+          <a class="btn btn-sm btn-gold" href="https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe" data-i18n="btn_dl_now">⬇ Download EXE</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="creator">
+      <div class="dev-card">
+        <div class="avatar">AD</div>
+        <h2 style="font-size:28px;font-weight:800;">Alireza Derakhshani</h2>
+        <div class="mono" style="color:var(--gold);font-size:13px;margin-top:4px;" data-i18n="dev_role">Creator &amp; Lead Developer • Systems, Networking &amp; Security</div>
+        <p style="color:var(--muted);max-width:600px;margin:12px auto 0;font-size:14px;" data-i18n="dev_bio">
+          Crafted from scratch in 100% Pure Rust + Tauri v2 — made with ❤️ for the open-source community.
+        </p>
+        <div class="soc-row">
+          <a class="btn" href="https://t.me/airezvm" target="_blank" rel="noopener" style="border-color:rgba(56,189,248,.5);color:var(--blue);">✈ Telegram • @airezvm</a>
+          <a class="btn" href="https://instagram.com/airezam" target="_blank" rel="noopener" style="border-color:rgba(244,114,182,.5);color:var(--pink);">📸 Instagram • @airezam</a>
+          <a class="btn" href="https://github.com/airezam" target="_blank" rel="noopener" style="border-color:rgba(248,227,176,.5);color:var(--gold);">★ GitHub • @airezam</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mono">
+      WG Scanner Ultimate v1.0.0 — MIT License • made with ❤️ by <a href="https://t.me/airezvm" style="color:var(--gold);text-decoration:none;">@airezvm</a>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const DICT = {
+      en: {
+        nav_metrics:"Benchmarks", nav_features:"Features", nav_download:"Download", nav_creator:"Creator",
+        btn_dl_short:"Download 6.76 MB", hero_pill:"100% PURE RUST + TAURI v2 • QUANTUM APEX",
+        hero_title:"WG Scanner Ultimate v1.0",
+        hero_sub:"Ultra-fast cryptographic WireGuard, AmneziaWG 2.0 & Cloudflare WARP scanner, deep DPI analyzer, and instant <100ms Hot-Swap tunnel manager in a single 6.76 MB zero-clutter Windows binary.",
+        cta_dl:"⬇ Download Portable EXE (6.76 MB)", cta_gh:"★ View Source on GitHub",
+        sec_bento_tag:"QUANTUM APEX NUMBERS", sec_bento_title:"Engineered for Speed, Truth & Zero Clutter",
+        b1:"7.5× smaller than legacy Python builds (50.6 MB). Zero installer, zero Python runtime.",
+        b2:"Verified byte-for-byte against OpenSSL + RFC 7693 BLAKE2s. Catches fake DPI replies instantly.",
+        b3:"Instant wg.exe Hot-Swap + bulletproof Windows Firewall Kill-Switch that auto-disarms on exit.",
+        b4:"Multi-socket Tokio UDP + deadline pacing bypasses Windows' 15.6ms sleep quantization wall.",
+        b5:"Zero files beside the .exe. Secrets encrypted with Windows DPAPI + .wgvault backups.",
+        b6:"AmneziaWG 2.0, Sing-box Multi-Hop, Clash Mihomo, Xray, MikroTik REST/SSH, OpenWrt & LAN QR.",
+        bm1:"Portable Binary Size (Smaller is better)", bm2:"Cold Startup Speed", bm3:"Real Windows UDP Pacing Throughput (350 pps target)",
+        sec_feat_tag:"CAPABILITIES", sec_feat_title:"Everything in One Cyber-SOC Cockpit",
+        tab1:"🔬 Scanner & Anti-DPI", tab2:"🛡️ Tunnel & Security", tab3:"🎮 Gaming & DNS", tab4:"📦 Importer & Exporters",
+        f1_t:"Authentic Noise_IKpsk2 Verification", f1_d:"Real X25519 + BLAKE2s + ChaCha20-Poly1305 handshakes separating VERIFIED endpoints from COOKIE and SPOOFED DPI traps.",
+        f2_t:"AmneziaWG 1.0 / 1.5 / 2.0 + Auto-Tuner", f2_d:"Full Jc/Jmin/Jmax/S1/S2/H1-H4/I1 CPS crafting (QUIC/DNS/HTTP3), Shannon entropy analyzer, and 6-profile Auto-Tuner.",
+        f3_t:"Precision Telemetry & MOS Ranking", f3_d:"IQR Trimmed Mean, RFC 3550 Jitter, P50/P95/P99, Burst Loss, ITU-T MOS score, and Historical Trust %.",
+        f4_t:"Smart 2-Stage CIDR / WARP & 32-Port Matrix", f4_d:"Default ports (443, 80, 53, 123, 1194, 51820, 65142), 18-Port Discovery, Neighbor /24 Hunt, and Stealth Anti-IDS Pacing.",
+        f5_t:"<100ms Live Hot-Swap", f5_d:"Switch WireGuard servers and ports instantaneously via wg.exe set without dropping the Windows tunnel adapter.",
+        f6_t:"Bulletproof Windows Firewall Kill-Switch", f6_d:"Mathematically subtracts your active WireGuard endpoint IP and LAN ranges from outbound block rules and auto-disarms on exit.",
+        f7_t:"Zero-Clutter + DPAPI + .wgvault", f7_d:"Never leaves a single file next to the .exe. Secrets protected by Windows DPAPI and portable ChaCha20-Poly1305 vaults.",
+        f8_t:"Process-Aware Safe Mode & Panic Hotkey", f8_d:"Protects active games/calls from watchdog switches, plus Shift+Esc Panic Disconnect & Ctrl+P Streamer Privacy Mode.",
+        f9_t:"Concurrent Anti-Sanction & DoH/DoT Benchmark", f9_d:"Parallel benchmark for Shecan, Electro, Radar, 403, Begzar, Cloudflare, Quad9 with 1-click Windows Adapter DNS switcher.",
+        f10_t:"10s Speed Curve & DPI Fingerprinter", f10_d:"Detects 3-second ISP throttling traps, Auto-MTU binary search, Packet Policing (64/512/1280B), and 1-Click Auto-Fix.",
+        f11_t:"Game Route Profiler & Bufferbloat A+..F", f11_d:"Dedicated route profiling for Valorant, CS2, Warzone, Dota 2, LoL, Fortnite, Apex, and PUBG with P99 & Burst Loss grades.",
+        f12_t:"Live Duel Oscilloscope & 30s Soak Test", f12_d:"Compare up to 3 servers head-to-head every second, run 30s soak tests, and inspect Visual Hop-by-Hop Traceroute bottlenecks.",
+        f13_t:"Native Drag & Drop + Telegram Post Extractor", f13_d:"Drop folders, .zip packs, .conf files, or paste messy Persian Telegram channels, subscription links, and wireguard:// URIs.",
+        f14_t:"Sing-box, Clash Mihomo & Xray Multi-Hop", f14_d:"Export failover packs with WG→WARP Multi-Hop, WARP-in-WARP, LAN/Iran split-tunnel bypass, and 1-click Free WARP registration.",
+        f15_t:"MikroTik REST/SSH Push + Rollback + OpenWrt", f15_d:"Update RouterOS v7 peers directly with 1-click rollback snapshots, Netwatch auto-failover scripts, and OpenWrt UCI configs.",
+        f16_t:"LAN 60s Wi-Fi Quick Share & PNG Card Studio", f16_d:"Beam ZIP bundles to phones over LAN via tokenized 60s QR codes, plus Telegram Share Card PNGs and Multi-QR Contact Sheets.",
+        sha_lbl:"OFFICIAL RELEASE SHA-256 CHECKSUM (v1.0.0)", btn_copy_sha:"Copy SHA-256", btn_dl_now:"⬇ Download EXE",
+        dev_role:"Creator & Lead Developer • Systems, Networking & Security",
+        dev_bio:"Crafted from scratch in 100% Pure Rust + Tauri v2 — made with ❤️ for the open-source community."
+      },
+      fa: {
+        nav_metrics:"بنچمارک‌ها", nav_features:"امکانات", nav_download:"دانلود", nav_creator:"سازنده",
+        btn_dl_short:"دانلود ۶.۷۶ مگابایت", hero_pill:"۱۰۰٪ RUST خالص + TAURI v2 • نسخه QUANTUM APEX",
+        hero_title:"WG Scanner Ultimate v1.0",
+        hero_sub:"اسکنر فوق‌سریع و رمزنگاری‌شده WireGuard، AmneziaWG 2.0 و Cloudflare WARP، آزمایشگاه تخصصی DPI و مدیریت آنی تانل زیر ۱۰۰ میلی‌ثانیه — فقط در یک فایل پرتابل ۶.۷۶ مگابایتی بدون فایل اضافه.",
+        cta_dl:"⬇ دانلود مستقیم فایل پرتابل (۶.۷۶ مگابایت)", cta_gh:"★ مشاهده سورس در گیتهاب",
+        sec_bento_tag:"آمار نسخه کوانتوم آپکس", sec_bento_title:"مهندسی‌شده برای سرعت، دقت رمزنگاری و صفر شلوغی",
+        b1:"۷.۵ برابر سبک‌تر از نسخه Python (۵۰.۶ مگابایت). بدون نیاز به نصب و بدون هیچ پیش‌نیاز اضافی.",
+        b2:"تطبیق داده‌شده بایت‌به‌بایت با OpenSSL و RFC 7693 BLAKE2s؛ شناسایی آنی پاسخ‌های فیک DPI.",
+        b3:"سوییچ آنی سرور با wg.exe و Kill-Switch ضدنشت فایروال ویندوز با غیرفعال‌سازی خودکار هنگام خروج.",
+        b4:"موتور چندسوکت Tokio با Deadline Pacing دقیق برای عبور از محدودیت تایمر ۱۵.۶ میلی‌ثانیه‌ای ویندوز.",
+        b5:"صفر فایل اضافه کنار فایل اجرایی؛ رمزنگاری کلیدها با Windows DPAPI و پشتیبان امن .wgvault.",
+        b6:"پشتیبانی کامل از AmneziaWG 2.0، Sing-box، Clash Mihomo، Xray، روتر MikroTik/OpenWrt و QR وای‌فای.",
+        bm1:"حجم فایل اجرایی پرتابل (کمتر بهتر است)", bm2:"سرعت بالا آمدن اولیه برنامه", bm3:"سرعت واقعی ارسال پکت روی ویندوز (هدف ۳۵۰ pps)",
+        sec_feat_tag:"قابلیت‌ها", sec_feat_title:"همه ابزارهای حرفه‌ای در یک کابین Cyber-SOC",
+        tab1:"🔬 اسکنر و ضد-DPI", tab2:"🛡️ تانل و امنیت", tab3:"🎮 گیمینگ و DNS", tab4:"📦 ایمپورت و خروجی‌ها",
+        f1_t:"احراز اصالت واقعی Noise_IKpsk2", f1_d:"هندشیک واقعی X25519 + BLAKE2s + ChaCha20-Poly1305 برای تفکیک سرورهای VERIFIED از COOKIE و SPOOFED.",
+        f2_t:"پشتیبانی کامل AmneziaWG 1.0/1.5/2.0 + Auto-Tuner", f2_d:"ساخت پکت CPS (پریست‌های QUIC/DNS/HTTP3)، تحلیل آنتروپی شانون و تیونر خودکار ۶ پروفایله.",
+        f3_t:"متریک‌های دقیق و رتبه‌بندی MOS", f3_d:"محاسبه میانگین پیراسته IQR، جیتر RFC 3550، تاخیر P95/P99، افت بسته متوالی (Burst Loss) و درصد اعتماد.",
+        f4_t:"اسکن ۲ مرحله‌ای CIDR/WARP و ماتریس ۳۲ پورت", f4_d:"پورت‌های پیش‌فرض شامل 51820، کشف ۱۸ پورت باز، شکار IPهای همسایه /24 و حالت مخفی ضد-IDS.",
+        f5_t:"سوییچ آنی زیر ۱۰۰ میلی‌ثانیه (Hot-Swap)", f5_d:"تغییر لحظه‌ای سرور و پورت بدون قطع و وصل کردن سرویس WireGuard ویندوز با دستور wg.exe set.",
+        f6_t:"Kill-Switch ضدنشت فایروال ویندوز", f6_d:"مستثنی کردن ریاضی IP سرور و شبکه محلی (LAN) از رول Block و غیرفعال شدن خودکار هنگام بستن برنامه.",
+        f7_t:"پاک‌زیستی ۱۰۰٪ + DPAPI + پشتیبان .wgvault", f7_d:"هیچ فایل اضافه‌ای کنار فایل exe ساخته نمی‌شود؛ رمزنگاری تنظیمات با DPAPI و پشتیبان ChaCha20-Poly1305.",
+        f8_t:"حالت امن گیمینگ و دکمه اضطراری Panic", f8_d:"جلوگیری از سوییچ ناخواسته وسط بازی/تماس، قطع اضطراری با Shift+Esc و حالت حریم خصوصی استریمر (Ctrl+P).",
+        f9_t:"بنچمارک همزمان DNS تحریم‌شکن و DoH/DoT", f9_d:"تست موازی شکن، الکترو، رادار، ۴۰۳، بگذر، کلودفلر و Quad9 همراه با اعمال تک‌کلیکی روی کارت شبکه ویندوز.",
+        f10_t:"نمودار سرعت ۱۰ ثانیه‌ای و تحلیلگر DPI", f10_d:"کشف تله افت سرعت ۳ ثانیه‌ای، جستجوی دودویی MTU بهینه، تست Packet Policing و اصلاح تک‌کلیکی.",
+        f11_t:"پروفایلر مسیر بازی‌ها و Bufferbloat", f11_d:"تست اختصاصی سرورهای Valorant، CS2، Warzone، Dota 2، LoL، Fortnite، Apex و PUBG همراه با رتبه A+ تا F.",
+        f12_t:"دوئل زنده تا ۳ سرور و تست پایداری ۳۰ ثانیه‌ای", f12_d:"مقایسه زنده لحظه‌به‌لحظه سرورها، تست پیوسته Soak Test و نمودار گلوگاه Traceroute.",
+        f13_t:"Drag & Drop بومی + استخراج از تلگرام فارسی", f13_d:"کشیدن پوشه، ZIP و .conf روی برنامه یا چسباندن پست‌های شلوغ تلگرام، لینک سابسکریپشن و wireguard://.",
+        f14_t:"خروجی Sing-box، Clash Mihomo و Xray", f14_d:"ساخت پک Failover با زنجیره WG→WARP و WARP-in-WARP، دور زدن ایران/LAN و ثبت‌نام تک‌کلیکی وارپ.",
+        f15_t:"ارسال مستقیم به MikroTik (REST/SSH) + OpenWrt", f15_d:"آپدیت مستقیم پیر روتر با بازگشت تک‌کلیکی Rollback، اسکریپت Netwatch Failover و کانفیگ OpenWrt UCI.",
+        f16_t:"اشتراک وای‌فای ۶۰ ثانیه‌ای و استودیو کارت PNG", f16_d:"ارسال مستقیم بسته ZIP به موبایل روی وای‌فای با QR امن ۶۰ ثانیه‌ای و ساخت کارت گرافیکی آماده تلگرام.",
+        sha_lbl:"هش رسمی SHA-256 نسخه ۱.۰.۰ برای تایید اصالت فایل", btn_copy_sha:"کپی SHA-256", btn_dl_now:"⬇ دانلود EXE",
+        dev_role:"سازنده و توسعه‌دهنده ارشد • سیستم‌ها، شبکه و امنیت",
+        dev_bio:"ساخته‌شده از صفر با ۱۰۰٪ زبان Rust و Tauri v2 — تقدیم با ❤️ به جامعه متن‌باز."
+      }
+    };
+
+    let lang = "en";
+    function setLang(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === "fa" ? "rtl" : "ltr";
+      document.getElementById("btnLang").textContent = l === "fa" ? "🇬🇧 English" : "🇮🇷 فارسی";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (DICT[l][k]) el.textContent = DICT[l][k];
+      });
+    }
+    document.getElementById("btnLang").onclick = () => setLang(lang === "en" ? "fa" : "en");
+
+    // Feature Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    // Copy SHA-256
+    document.getElementById("btnCopySha").onclick = () => {
+      navigator.clipboard.writeText(document.getElementById("shaVal").textContent.trim()).then(() => {
+        const t = document.getElementById("toast");
+        t.textContent = lang === "fa" ? "هش SHA-256 کپی شد!" : "SHA-256 copied to clipboard!";
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2200);
+      });
+    };
+
+    // Live GitHub API Stars & Downloads
+    fetch("https://api.github.com/repos/airezam/wg-scanner-ultimate")
+      .then(r => r.json()).then(d => { if (d.stargazers_count != null) document.getElementById("ghStars").textContent = d.stargazers_count; }).catch(() => {});
+    fetch("https://api.github.com/repos/airezam/wg-scanner-ultimate/releases")
+      .then(r => r.json()).then(list => {
+        if (!Array.isArray(list)) return;
+        const total = list.reduce((a, r) => a + (r.assets || []).reduce((s, x) => s + (x.download_count || 0), 0), 0);
+        document.getElementById("ghDls").textContent = total;
+      }).catch(() => {});
+
+    // 60fps Obsidian-Gold-Emerald Particle & Radar Background
+    const cv = document.getElementById("bgCanvas"), ctx = cv.getContext("2d");
+    let W, H, pts = [], ang = 0;
+    function resize() {
+      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+      pts = Array.from({ length: 46 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 2 + 0.8, gold: Math.random() > 0.5
+      }));
+    }
+    window.addEventListener("resize", resize); resize();
+    (function draw() {
+      ctx.clearRect(0, 0, W, H);
+      // Subtle top radar rings
+      const cx = W / 2, cy = 220, R = Math.min(W * 0.42, 420);
+      ctx.strokeStyle = "rgba(217,171,92,0.09)"; ctx.lineWidth = 1;
+      for (const f of [0.38, 0.68, 1]) { ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke(); }
+      ang = (ang + 0.008) % (Math.PI * 2);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, ang - 0.55, ang); ctx.closePath();
+      ctx.fillStyle = "rgba(0,230,118,0.045)"; ctx.fill();
+
+      for (const p of pts) {
+        p.x = (p.x + p.vx + W) % W; p.y = (p.y + p.vy + H) % H;
+        ctx.fillStyle = p.gold ? "rgba(248,227,176,0.5)" : "rgba(0,230,118,0.45)";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>

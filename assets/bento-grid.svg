@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 356" width="1160" height="356" fill="none">
+  <defs>
+    <linearGradient id="bCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080b13"/>
+      <stop offset="100%" stop-color="#0d1422"/>
+    </linearGradient>
+    <linearGradient id="bGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f8e3b0"/>
+      <stop offset="100%" stop-color="#d9ab5c"/>
+    </linearGradient>
+    <linearGradient id="bEmer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Card 1: 6.76 MB Ultra-Light -->
+  <rect x="2" y="2" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#d9ab5c" stroke-opacity="0.48" stroke-width="1.4"/>
+  <text x="24" y="34" fill="#d9ab5c" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">ULTRA-LIGHT BINARY</text>
+  <text x="24" y="92" fill="url(#bGold)" font-family="'Segoe UI', sans-serif" font-size="48" font-weight="800">6.76 MB</text>
+  <text x="24" y="122" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">7.5× smaller than Python (50.6 MB)</text>
+  <text x="24" y="146" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">تک‌فایل پرتابل بدون نصب و بدون پایتون</text>
+
+  <!-- Card 2: Bit-Exact Noise_IKpsk2 -->
+  <rect x="394" y="2" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#00e676" stroke-opacity="0.48" stroke-width="1.4"/>
+  <text x="416" y="34" fill="#00e676" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">CRYPTOGRAPHIC TRUTH</text>
+  <text x="416" y="90" fill="url(#bEmer)" font-family="'Segoe UI', sans-serif" font-size="38" font-weight="800">Noise_IKpsk2</text>
+  <text x="416" y="122" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">Bit-exact OpenSSL KAT verified • Anti-Spoof</text>
+  <text x="416" y="146" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">تفکیک دقیق سرور واقعی از پاسخ فیک DPI</text>
+
+  <!-- Card 3: <100ms Hot-Swap -->
+  <rect x="786" y="2" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.4"/>
+  <text x="808" y="34" fill="#38bdf8" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">LIVE TUNNEL ENGINE</text>
+  <text x="808" y="92" fill="#38bdf8" font-family="'Segoe UI', sans-serif" font-size="46" font-weight="800">&lt; 100 ms</text>
+  <text x="808" y="122" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">Instant wg.exe Hot-Swap + Kill-Switch</text>
+  <text x="808" y="146" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">سوییچ آنی سرور بدون قطع شدن تانل</text>
+
+  <!-- Card 4: 5x Faster Pacing -->
+  <rect x="2" y="186" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#c084fc" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="24" y="218" fill="#d8b4fe" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">TOKIO ASYNC ENGINE</text>
+  <text x="24" y="276" fill="#d8b4fe" font-family="'Segoe UI', sans-serif" font-size="46" font-weight="800">5× Faster</text>
+  <text x="24" y="306" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">4x IPv4 + IPv6 sockets • Deadline Pacing</text>
+  <text x="24" y="330" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">عبور از محدودیت تایمر ویندوز + DNS موازی</text>
+
+  <!-- Card 5: 0 Clutter Files -->
+  <rect x="394" y="186" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#d9ab5c" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="416" y="218" fill="#f8e3b0" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">ZERO-CLUTTER + DPAPI</text>
+  <text x="416" y="276" fill="url(#bGold)" font-family="'Segoe UI', sans-serif" font-size="46" font-weight="800">0 Files</text>
+  <text x="416" y="306" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">Zero files beside EXE • DPAPI + .wgvault</text>
+  <text x="416" y="330" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">هیچ فایل اضافه‌ای کنار برنامه ساخته نمی‌شود</text>
+
+  <!-- Card 6: All Clients + Routers -->
+  <rect x="786" y="186" width="372" height="168" rx="18" fill="url(#bCard)" stroke="#00e676" stroke-opacity="0.45" stroke-width="1.4"/>
+  <text x="808" y="218" fill="#00e676" font-family="Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6">UNIVERSAL ECOSYSTEM</text>
+  <text x="808" y="274" fill="url(#bEmer)" font-family="'Segoe UI', sans-serif" font-size="38" font-weight="800">8+ Formats</text>
+  <text x="808" y="306" fill="#cbd5e1" font-family="'Segoe UI', sans-serif" font-size="13.5">AWG 2.0 • Sing-box • Mihomo • Xray • MikroTik</text>
+  <text x="808" y="330" fill="#94a3b8" font-family="'Segoe UI', Tahoma, sans-serif" font-size="13">پشتیبانی از تمام کلاینت‌ها، روترها و QR</text>
+</svg>

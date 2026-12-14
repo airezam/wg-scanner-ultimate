@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 130" width="1200" height="130" fill="none">
+  <defs>
+    <linearGradient id="fBg" x1="0" y1="0" x2="1200" y2="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05060a"/>
+      <stop offset="50%" stop-color="#0c121e"/>
+      <stop offset="100%" stop-color="#061213"/>
+    </linearGradient>
+    <linearGradient id="fLine" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d9ab5c"/>
+      <stop offset="50%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#d9ab5c"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="1196" height="126" rx="18" fill="url(#fBg)" stroke="url(#fLine)" stroke-opacity="0.7" stroke-width="1.4"/>
+  <text x="600" y="48" text-anchor="middle" fill="#f8e3b0" font-family="'Segoe UI', Georgia, serif" font-size="22" font-weight="800" letter-spacing="2.2">ALIREZA DERAKHSHANI</text>
+  <text x="600" y="76" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">Creator &amp; Lead Developer  •  WG Scanner Ultimate (Quantum Apex Rust Edition)</text>
+  <text x="600" y="104" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="13">Telegram <tspan fill="#38bdf8" font-weight="700">@airezvm</tspan>   •   Instagram <tspan fill="#f472b6" font-weight="700">@airezam</tspan>   •   GitHub <tspan fill="#00e676" font-weight="700">@airezam</tspan>   •   made with ❤️</text>
+</svg>

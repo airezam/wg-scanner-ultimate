@@ -22,6 +22,8 @@
 <br />
 
 [![دانلود مستقیم فایل اجرایی](https://img.shields.io/badge/⬇️_دانلود_مستقیم_WGScannerUltimate__v1.0.exe_(6.76_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
+&nbsp;
+[![وب‌سایت زنده معرفی](https://img.shields.io/badge/🌐_مشاهده_وب‌سایت_تعاملی_زنده-d9ab5c?style=for-the-badge&logo=githubpages&logoColor=05060a)](https://airezam.github.io/wg-scanner-ultimate/)
 
 <br />
 
@@ -33,7 +35,19 @@
 
 </div>
 
----
+<img src="assets/gold-divider.svg" width="100%" alt="" />
+
+<div dir="rtl">
+
+## 💎 نگاه سریع به قدرت Quantum Apex
+
+</div>
+
+<div align="center">
+  <img src="assets/bento-grid.svg" alt="شاخص‌های کلیدی WG Scanner Ultimate" width="96%" />
+</div>
+
+<img src="assets/gold-divider.svg" width="100%" alt="" />
 
 <div dir="rtl">
 
@@ -152,26 +166,25 @@ cargo build --release
 
 فایل اجرایی نهایی در مسیر `src-tauri\target\release\wg-scanner-ultimate.exe` ساخته می‌شود.
 
----
-
-## 👨‍💻 سازنده و ارتباط با توسعه‌دهنده
-
-</div>
+<img src="assets/gold-divider.svg" width="100%" alt="" />
 
 <div align="center">
 
-### **Alireza Derakhshani (علیرضا درخشانی)**
-*Creator & Lead Developer*
+<a href="https://github.com/airezam">
+  <img src="assets/footer.svg" alt="علیرضا درخشانی — @airezvm" width="100%" />
+</a>
+
+<br />
 
 [![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/airezvm)
 &nbsp;
 [![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/airezam)
 &nbsp;
 [![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/airezam)
+&nbsp;
+[![وب‌سایت](https://img.shields.io/badge/🌐_وب‌سایت_زنده-d9ab5c?style=for-the-badge)](https://airezam.github.io/wg-scanner-ultimate/)
 
 <br />
-
-*made with ❤️ by [@airezvm](https://t.me/airezvm) • منتشرشده تحت لایسنس [MIT](LICENSE)*
 
 ⭐ **اگر از این پروژه خوشتان آمد، با دادن یک Star در گیتهاب از توسعه آن حمایت کنید!**
 
