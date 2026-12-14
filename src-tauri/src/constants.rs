@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub const APP_NAME: &str = "WG Scanner Ultimate";
-pub const APP_VERSION: &str = "1.0.0";
+pub const APP_VERSION: &str = "1.1.0";
 pub const CREATOR_NAME: &str = "Alireza Derakhshani";
 pub const CREATOR_ROLE: &str = "Creator & Lead Developer";
 pub const CREATOR_HANDLE: &str = "@airezvm";

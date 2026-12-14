@@ -13,7 +13,8 @@ const I18N = {
     btn_favs: "3s Favs", btn_pause: "⏸ Pause", btn_resume: "▶ Resume", btn_start: "▶ Start Scan",
     btn_stop: "■ Stop Scan", btn_ks_off: "Kill-Switch: OFF", btn_ks_on: "Kill-Switch: ARMED",
     btn_console: "Terminal", btn_next: "Next", btn_disc: "Disconnect", btn_connect: "Connect / Hot-Swap",
-    kpi_ping: "BEST PING", kpi_grade: "TOP SERVER", kpi_ports: "WORKING PORTS", kpi_locs: "REACHABLE LOCATIONS"
+    kpi_ping: "BEST PING", kpi_grade: "TOP SERVER", kpi_ports: "WORKING PORTS", kpi_locs: "REACHABLE LOCATIONS",
+    drop_title: "DROP FILES TO INSTANTLY SCAN", drop_sub: "Drop 1 or multiple .conf files, .zip packs, or folders — auto-loads & scans immediately!"
   },
   FA: {
     nav_0: "◎  اسکنر و رادار زنده", nav_1: "⚡  تحلیل DPI و عیب‌یابی", nav_2: "🎮  گیمینگ و DNS تحریم‌شکن",
@@ -23,7 +24,8 @@ const I18N = {
     btn_favs: "۳ث محبوب‌ها", btn_pause: "⏸ مکث", btn_resume: "▶ ادامه", btn_start: "▶ شروع اسکن",
     btn_stop: "■ توقف اسکن", btn_ks_off: "کیل‌سوییچ: خاموش", btn_ks_on: "کیل‌سوییچ: فعال",
     btn_console: "ترمینال", btn_next: "سرور بعدی", btn_disc: "قطع اتصال", btn_connect: "اتصال / سوییچ آنی",
-    kpi_ping: "بهترین پینگ", kpi_grade: "برترین سرور", kpi_ports: "پورت‌های باز", kpi_locs: "لوکیشن‌های فعال"
+    kpi_ping: "بهترین پینگ", kpi_grade: "برترین سرور", kpi_ports: "پورت‌های باز", kpi_locs: "لوکیشن‌های فعال",
+    drop_title: "فایل‌ها را اینجا رها کنید تا بلافاصله اسکن شوند", drop_sub: "پشتیبانی از یک یا چند فایل .conf، بسته .zip یا پوشه — بارگذاری و اسکن خودکار!"
   }
 };
 
@@ -424,7 +426,17 @@ async function runScan(mode = "full", extra = {}) {
     renderScanResults(res, mode === "discover18");
     await refreshHistoryUI();
     await refreshExports();
-    toast(`Scan done in ${res.elapsed_s}s — ${res.answered_combos} replies!`, res.answered_combos ? "accent" : "warn");
+    if (res.rows && res.rows.length) {
+      const top = res.rows[0];
+      const msg = S.settings?.language === "FA"
+        ? `✓ اسکن در ${res.elapsed_s}ث تمام شد | بهترین: ${top.name} (${Math.round(top.ping_ms)}ms • ${top.rank_grade} • wg:${top.port}) — ${res.reachable_locations}/${res.total_servers} سرور فعال!`
+        : `✓ Done in ${res.elapsed_s}s | Best: ${top.name} (${Math.round(top.ping_ms)}ms • ${top.rank_grade} • wg:${top.port}) — ${res.reachable_locations}/${res.total_servers} reachable!`;
+      toast(msg, "accent");
+    } else {
+      toast(S.settings?.language === "FA"
+        ? `اسکن در ${res.elapsed_s}ث تمام شد — هیچ پورت/سرور فعالی پاسخ نداد.`
+        : `Scan done in ${res.elapsed_s}s — 0 reachable endpoints.`, "warn");
+    }
   } catch (e) {
     toast(String(e), "error");
     setStatus(`Scan error: ${e}`, "var(--red)");
@@ -1545,33 +1557,61 @@ async function boot() {
     drawSpeedCurve(scSamples, `t=${ev.payload.sec}s • ${ev.payload.mbps} Mbps`);
   });
 
-  // Native Tauri v2 Drag & Drop (folders, .zip bundles, .conf files)
+  // Native Tauri v2 Multi-File Drag & Drop (1 or multiple .conf, .zip, or folders -> Instant Auto-Scan!)
   try {
     if (typeof appWin.onDragDropEvent === "function") {
       await appWin.onDragDropEvent(async ev => {
         const p = ev?.payload;
         if (!p) return;
+        const overlay = $("dropOverlay");
         if (p.type === "over" || p.type === "enter") {
-          document.body.style.outline = "2px dashed var(--accent)";
-          document.body.style.outlineOffset = "-4px";
+          overlay?.classList.add("open");
         } else if (p.type === "leave") {
-          document.body.style.outline = "";
+          overlay?.classList.remove("open");
         } else if (p.type === "drop") {
-          document.body.style.outline = "";
+          overlay?.classList.remove("open");
           const paths = p.paths || [];
           if (!paths.length) return;
-          const target = paths[0];
           try {
-            const res = await invoke("cmd_load_source", { path: target });
+            const res = await invoke("cmd_load_sources", { paths });
             if (res.servers && res.servers.length) {
-              S.settings.profiles[S.settings.active_profile] = target;
+              if (paths.length === 1) {
+                S.settings.profiles[S.settings.active_profile] = paths[0];
+              }
+              // Clear stale country filter if it doesn't match any newly dropped server
+              const cf = $("edCountry").value.trim().toLowerCase();
+              if (cf) {
+                const terms = cf.split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
+                const anyMatch = res.servers.some(s => {
+                  const hay = `${s.name} ${s.location} ${s.country} ${s.ip}`.toLowerCase();
+                  return terms.some(t => hay.includes(t));
+                });
+                if (!anyMatch) $("edCountry").value = "";
+              }
               $("lblSource").textContent = `| ${res.description}`;
               $("lblSource").style.color = "var(--accent)";
               await saveSettingsNow(true);
-              toast(`Loaded via Drag & Drop: ${res.description}`, "accent");
-              logConsole("DROP", `Loaded ${res.description} from ${target}`);
+              switchPage(0);
+              const isFa = S.settings?.language === "FA";
+              toast(
+                isFa
+                  ? `⚡ ${res.servers.length} سرور از ${paths.length} فایل بارگذاری شد — شروع اسکن خودکار...`
+                  : `⚡ Loaded ${res.servers.length} server(s) from ${paths.length} dropped item(s) — Starting scan...`,
+                "accent"
+              );
+              logConsole("DROP", `Auto-scanning ${res.description} (${paths.length} dropped item(s))`);
+              if (S.isScanning) {
+                await invoke("cmd_stop_scan");
+                await new Promise(r => setTimeout(r, 450));
+              }
+              if (!S.isScanning) runScan("full");
             } else {
-              toast("No valid WireGuard .conf / .zip found in dropped item.", "warn");
+              toast(
+                S.settings?.language === "FA"
+                  ? "هیچ فایل WireGuard معتبر (.conf یا .zip) در فایل‌های رها شده پیدا نشد."
+                  : "No valid WireGuard .conf / .zip found in dropped item(s).",
+                "warn"
+              );
             }
           } catch (e) { toast(String(e), "error"); }
         }

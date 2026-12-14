@@ -4732,7 +4732,7 @@ dependencies = [
 
 [[package]]
 name = "wg-scanner-ultimate"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64 0.22.1",
  "blake2",

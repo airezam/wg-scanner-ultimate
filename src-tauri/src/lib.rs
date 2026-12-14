@@ -46,8 +46,9 @@ use exporters::{
 };
 use importer::{
     expand_cidr_targets, filter_servers_by_country, generate_neighbor_slash24,
-    load_inputs_from_path, parse_clipboard_or_url, register_cloudflare_warp,
-    validate_configs_health, ConfigHealthReport, LoadedInputs, WarpRegistration, WgServer,
+    load_inputs_from_path, load_inputs_from_paths, parse_clipboard_or_url,
+    register_cloudflare_warp, validate_configs_health, ConfigHealthReport, LoadedInputs,
+    WarpRegistration, WgServer,
 };
 use scanner::{
     audit_account_keys, probe_single_handshake, run_awg_auto_tuner, run_scan_engine,
@@ -169,7 +170,16 @@ fn cmd_pick_source(kind: String, state: State<'_, AppState>) -> Option<String> {
 #[tauri::command]
 fn cmd_load_source(path: String, state: State<'_, AppState>) -> LoadedInputs {
     let res = load_inputs_from_path(&path);
-    *state.loaded.lock().unwrap() = res.clone();
+    *state.loaded.lock().unwrap_or_else(|e| e.into_inner()) = res.clone();
+    res
+}
+
+#[tauri::command]
+fn cmd_load_sources(paths: Vec<String>, state: State<'_, AppState>) -> LoadedInputs {
+    let res = load_inputs_from_paths(&paths);
+    if !res.servers.is_empty() {
+        *state.loaded.lock().unwrap_or_else(|e| e.into_inner()) = res.clone();
+    }
     res
 }
 
@@ -900,7 +910,7 @@ pub fn run() {
             let quit_i = MenuItem::with_id(app, "quit", "Exit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quit_i])?;
             let mut tray_builder = TrayIconBuilder::new()
-                .tooltip("WG Scanner Ultimate v1.0 — made with ❤️ by @airezvm")
+                .tooltip("WG Scanner Ultimate v1.1 — made with ❤️ by @airezvm")
                 .menu(&menu);
             if let Some(ico) = app.default_window_icon() {
                 tray_builder = tray_builder.icon(ico.clone());
@@ -947,6 +957,7 @@ pub fn run() {
             cmd_elevate_admin,
             cmd_pick_source,
             cmd_load_source,
+            cmd_load_sources,
             cmd_import_clipboard,
             cmd_merge_source,
             cmd_start_scan,

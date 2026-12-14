@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0] — Multi-File Drag & Drop Instant Scan + Complete Port Packs
+### Added
+- **Multi-File Drag & Drop Instant Auto-Scan**: Drag 1 or multiple `.conf` files, `.zip` bundles, or folders anywhere onto the app window — automatically merges & deduplicates servers, clears non-matching country filters, switches to the Scanner tab, starts scanning immediately, and displays the winning server result.
+- **Cyber-SOC Frosted Glass Drop Overlay**: Bilingual EN/FA neon drop overlay while dragging files over the window.
+- **Complete Port Lists & 8 One-Click Port Packs**: Expanded defaults to 16 universal ports (`51820` included), 36-port Discovery, 54 official Cloudflare WARP ports, 64-port Ultra Deep Matrix, and custom port range syntax (`51820-51825`).
+
 ## [1.0.0] — Quantum Apex (Rust + Tauri v2)
 ### Added
 - **100% Pure-Rust Async UDP Scanner (`tokio`)**: Multi-socket IPv4 + IPv6 scanning with Deadline Pacing, Stealth Anti-IDS Pacing, Adaptive Backoff, Pause/Resume, 18-Port Discovery, 32-Port Matrix, Smart 2-Stage CIDR/WARP Scanner, and Neighbor `/24` Hunt.

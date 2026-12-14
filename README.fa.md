@@ -16,12 +16,12 @@
 [![Stars](https://img.shields.io/github/stars/airezam/wg-scanner-ultimate?style=for-the-badge&color=fbbf24&label=ستاره)](https://github.com/airezam/wg-scanner-ultimate/stargazers)
 [![Rust](https://img.shields.io/badge/موتور-100%25_Rust_%2B_Tokio-f97316?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Tauri v2](https://img.shields.io/badge/رابط_کاربری-Tauri_v2-38bdf8?style=for-the-badge&logo=tauri&logoColor=white)](https://v2.tauri.app/)
-[![Portable Size](https://img.shields.io/badge/حجم_فایل_پرتابل-6.76_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
+[![Portable Size](https://img.shields.io/badge/حجم_فایل_پرتابل-6.77_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
 [![License](https://img.shields.io/badge/لایسنس-MIT-22c55e?style=for-the-badge)](LICENSE)
 
 <br />
 
-[![دانلود مستقیم فایل اجرایی](https://img.shields.io/badge/⬇️_دانلود_مستقیم_WGScannerUltimate__v1.0.exe_(6.76_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
+[![دانلود مستقیم فایل اجرایی](https://img.shields.io/badge/⬇️_دانلود_مستقیم_WGScannerUltimate__v1.1.exe_(6.77_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
 &nbsp;
 [![وب‌سایت زنده معرفی](https://img.shields.io/badge/🌐_مشاهده_وب‌سایت_تعاملی_زنده-d9ab5c?style=for-the-badge&logo=githubpages&logoColor=05060a)](https://airezam.github.io/wg-scanner-ultimate/)
 
@@ -130,14 +130,14 @@
 
 فایل پرتابل ویندوز بدون نیاز به نصب و بدون نیاز به پایتون آماده اجراست:
 
-1. دانلود مستقیم: [**`WGScannerUltimate_v1.0.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe) (`6.76 MB`)
+1. دانلود مستقیم: [**`WGScannerUltimate_v1.1.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe) (`6.77 MB`)
 2. بررسی هش امنیتی فایل در PowerShell:
    ```powershell
-   Get-FileHash .\WGScannerUltimate_v1.0.exe -Algorithm SHA256
+   Get-FileHash .\WGScannerUltimate_v1.1.exe -Algorithm SHA256
    ```
    مقدار صحیح **SHA-256**:
    ```text
-   32EC9B3E662E8D90CB3DE67CA8C26598A1912CF4D22E903614D83C320638BA9D
+   50A335503D0A0DD8561DCF697BB1611F4D2108BDA5B1A9DAC70DEC9DE9DE655E
    ```
 
 <details>

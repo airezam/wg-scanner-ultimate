@@ -274,6 +274,42 @@ pub async fn parse_clipboard_or_url(raw_input: &str) -> LoadedInputs {
     }
 }
 
+pub fn load_inputs_from_paths(sources: &[String]) -> LoadedInputs {
+    if sources.len() == 1 {
+        return load_inputs_from_path(&sources[0]);
+    }
+    let mut servers = Vec::new();
+    let mut default_priv = None;
+    let mut template_conf = None;
+    let mut valid_sources = 0usize;
+
+    for src in sources {
+        let part = load_inputs_from_path(src);
+        if !part.servers.is_empty() {
+            valid_sources += 1;
+            if default_priv.is_none() {
+                default_priv = part.default_priv;
+            }
+            if template_conf.is_none() {
+                template_conf = part.template_conf;
+            }
+            servers.extend(part.servers);
+        }
+    }
+    let servers = dedup_servers(servers);
+    let desc = if servers.is_empty() {
+        String::new()
+    } else {
+        format!("Dropped {valid_sources} item(s) ({} unique servers)", servers.len())
+    };
+    LoadedInputs {
+        default_priv,
+        template_conf,
+        servers,
+        description: desc,
+    }
+}
+
 pub fn load_inputs_from_path(source: &str) -> LoadedInputs {
     let p = Path::new(source);
     let mut servers = Vec::new();
@@ -691,5 +727,25 @@ mod tests {
 
         let cidrs = expand_cidr_targets("162.159.192.0/29\n162.159.193.1", CLOUDFLARE_WARP_PUBKEY, Some(&kp.privkey), 50, "WARP");
         assert_eq!(cidrs.len(), 7);
+
+        // Multi-file drop merge & deduplication test
+        let dir = std::env::temp_dir().join(format!("wg_drop_test_{}", std::process::id()));
+        let _ = fs::create_dir_all(&dir);
+        let f1 = dir.join("DE-Frankfurt.conf");
+        let f2 = dir.join("NL-Amsterdam.conf");
+        let f3 = dir.join("DE-Dup.conf");
+        let kp3 = generate_wg_keypair();
+        fs::write(&f1, format!("[Interface]\nPrivateKey = {}\n[Peer]\nPublicKey = {}\nEndpoint = 1.1.1.1:443\n", kp.privkey, kp2.pubkey)).unwrap();
+        fs::write(&f2, format!("[Interface]\nPrivateKey = {}\n[Peer]\nPublicKey = {}\nEndpoint = 8.8.8.8:51820\n", kp.privkey, kp3.pubkey)).unwrap();
+        fs::write(&f3, format!("[Interface]\nPrivateKey = {}\n[Peer]\nPublicKey = {}\nEndpoint = 1.1.1.1:443\n", kp.privkey, kp2.pubkey)).unwrap();
+
+        let loaded = load_inputs_from_paths(&[
+            f1.to_string_lossy().into_owned(),
+            f2.to_string_lossy().into_owned(),
+            f3.to_string_lossy().into_owned(),
+        ]);
+        let _ = fs::remove_dir_all(&dir);
+        assert_eq!(loaded.servers.len(), 2, "Duplicate (ip, pubkey) across dropped files must be deduplicated");
+        assert!(loaded.default_priv.is_some());
     }
 }

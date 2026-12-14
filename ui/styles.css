@@ -353,3 +353,29 @@ tbody td.left { text-align: start; font-family: var(--font-ui); font-weight: 600
 .toast.error { border-color: var(--red); }
 .toast.info { border-color: var(--blue); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Multi-File Drag & Drop Frosted Overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 15, 0.78);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.drop-overlay.open { display: flex; }
+.drop-box {
+  padding: 36px 52px;
+  border-radius: 20px;
+  border: 2px dashed var(--accent);
+  background: rgba(12, 19, 34, 0.92);
+  text-align: center;
+  box-shadow: 0 0 60px rgba(0, 230, 118, 0.25);
+  max-width: 540px;
+}
+.drop-icon { font-size: 46px; margin-bottom: 10px; }
+.drop-title { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
+.drop-sub { font-size: 13px; color: var(--muted); margin-top: 8px; }
