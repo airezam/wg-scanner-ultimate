@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#05080f"/>
+      <stop offset="50%" stop-color="#0b1322"/>
+      <stop offset="100%" stop-color="#071a1c"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="190" cy="170" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00e676" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#00b0ff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#05080f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="1040" cy="70" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#05080f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e676"/>
+      <stop offset="55%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="125" y1="75" x2="255" y2="265" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="2" y="2" width="1196" height="336" rx="22" fill="url(#bgGrad)" stroke="url(#accentGrad)" stroke-width="2"/>
+  <rect x="2" y="2" width="1196" height="336" rx="22" fill="url(#grid)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="22" fill="url(#glowLeft)"/>
+  <rect x="2" y="2" width="1196" height="336" rx="22" fill="url(#glowRight)"/>
+
+  <!-- Top Status Bar Dots -->
+  <circle cx="34" cy="28" r="5" fill="#f43f5e" fill-opacity="0.85"/>
+  <circle cx="52" cy="28" r="5" fill="#fbbf24" fill-opacity="0.85"/>
+  <circle cx="70" cy="28" r="5" fill="#00e676" fill-opacity="0.95"/>
+  <text x="92" y="32" fill="#64748b" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="1.4">CYBER-SOC ENGINE // NOISE_IKPSK2 + AMNEZIAWG 2.0 // ZERO-CLUTTER</text>
+
+  <!-- Version Pill Top Right -->
+  <rect x="1028" y="16" width="144" height="26" rx="13" fill="#0f172a" stroke="#00e676" stroke-opacity="0.55" stroke-width="1.2"/>
+  <circle cx="1046" cy="29" r="4" fill="#00e676"/>
+  <text x="1058" y="33" fill="#00e676" font-family="Consolas, monospace" font-size="12" font-weight="700">v1.0.0 RUST</text>
+
+  <!-- Left Radar + Shield Emblem -->
+  <g transform="translate(190, 178)">
+    <circle r="106" stroke="#1e293b" stroke-width="1.5"/>
+    <circle r="76" stroke="#00e676" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <circle r="46" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1"/>
+    <line x1="-106" y1="0" x2="106" y2="0" stroke="#1e293b" stroke-width="1"/>
+    <line x1="0" y1="-106" x2="0" y2="106" stroke="#1e293b" stroke-width="1"/>
+    <!-- Radar Sweep Wedge -->
+    <path d="M 0 0 L 76 -74 A 106 106 0 0 1 104 -18 Z" fill="#00e676" fill-opacity="0.18"/>
+    <line x1="0" y1="0" x2="76" y2="-74" stroke="#00e676" stroke-width="2.2"/>
+    <!-- Live Blips -->
+    <circle cx="48" cy="-34" r="4.5" fill="#00e676"/>
+    <circle cx="48" cy="-34" r="9" stroke="#00e676" stroke-opacity="0.4" stroke-width="1.2"/>
+    <circle cx="-54" cy="36" r="3.5" fill="#38bdf8"/>
+    <circle cx="66" cy="40" r="3.5" fill="#fbbf24"/>
+    <!-- Center Cyber Shield -->
+    <path d="M 0 -54 L 44 -35 V 6 C 44 34 24 54 0 64 C -24 54 -44 34 -44 6 V -35 Z" fill="#09131f" stroke="url(#shieldGrad)" stroke-width="3.2"/>
+    <!-- Lightning Bolt -->
+    <path d="M 5 -28 L -18 4 H -1 L -7 30 L 18 -4 H 1 Z" fill="url(#accentGrad)"/>
+  </g>
+
+  <!-- Main Title & Subtitle -->
+  <text x="340" y="128" fill="#f8fafc" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="48" font-weight="800" letter-spacing="-0.5">WG Scanner Ultimate</text>
+  <text x="342" y="164" fill="url(#accentGrad)" font-family="Consolas, 'Courier New', monospace" font-size="20" font-weight="700" letter-spacing="2.2">QUANTUM APEX EDITION  •  100% PURE RUST + TAURI v2</text>
+
+  <!-- Bilingual Subtitle -->
+  <text x="342" y="198" fill="#94a3b8" font-family="'Segoe UI', system-ui, sans-serif" font-size="16">Ultra-Fast WireGuard / AmneziaWG / WARP Scanner, DPI Analyzer &amp; Tunnel Manager</text>
+  <text x="342" y="224" fill="#cbd5e1" font-family="'Segoe UI', Tahoma, sans-serif" font-size="15.5">اسکنر فوق‌سریع وایرگارد، امنزیا و وارپ • تحلیلگر DPI و مدیریت مستقیم تانل برای ویندوز</text>
+
+  <!-- Bottom Feature Metric Pills -->
+  <g transform="translate(342, 248)">
+    <rect x="0" y="0" width="150" height="36" rx="10" fill="#0f172a" stroke="#00e676" stroke-opacity="0.45"/>
+    <text x="75" y="23" text-anchor="middle" fill="#00e676" font-family="Consolas, monospace" font-size="13.5" font-weight="700">6.76 MB EXE</text>
+
+    <rect x="164" y="0" width="176" height="36" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="252" y="23" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-size="13.5" font-weight="700">NOISE_IKPSK2 ✓</text>
+
+    <rect x="354" y="0" width="166" height="36" rx="10" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.45"/>
+    <text x="437" y="23" text-anchor="middle" fill="#c084fc" font-family="Consolas, monospace" font-size="13.5" font-weight="700">AWG 1.5 / 2.0</text>
+
+    <rect x="534" y="0" width="162" height="36" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-opacity="0.45"/>
+    <text x="615" y="23" text-anchor="middle" fill="#fbbf24" font-family="Consolas, monospace" font-size="13.5" font-weight="700">&lt;100ms HOT-SWAP</text>
+
+    <rect x="710" y="0" width="122" height="36" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-opacity="0.45"/>
+    <text x="771" y="23" text-anchor="middle" fill="#fb7185" font-family="Consolas, monospace" font-size="13.5" font-weight="700">FA / EN UI</text>
+  </g>
+
+  <!-- Bottom Creator Signature Strip -->
+  <text x="1170" y="318" text-anchor="end" fill="#64748b" font-family="'Segoe UI', Consolas, monospace" font-size="12.5" font-weight="600">made with ❤️ by Alireza Derakhshani  •  TG @airezvm  •  IG @airezam  •  GH @airezam</text>
+</svg>

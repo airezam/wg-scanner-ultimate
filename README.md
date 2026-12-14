@@ -1,117 +1,212 @@
 <div align="center">
 
-# ⚡ WG Scanner Ultimate v1.0 — Quantum Apex (Rust Edition)
+<img src="assets/banner.svg" alt="WG Scanner Ultimate v1.0 — Quantum Apex Rust Edition" width="100%" />
 
-**100% Pure-Rust Async UDP WireGuard / AmneziaWG / Cloudflare WARP Scanner, DPI Analyzer, Tunnel Manager & Cyber-SOC Dashboard for Windows**
+<br />
 
-[![Version](https://img.shields.io/badge/version-1.0.0-00e5a0?style=for-the-badge)](https://github.com/airezam)
-[![Engine](https://img.shields.io/badge/Core-100%25%20Pure%20Rust%20%2B%20Tokio-f97316?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![UI](https://img.shields.io/badge/UI-Tauri%20v2%20Cyber--SOC-38bdf8?style=for-the-badge&logo=tauri&logoColor=white)](https://v2.tauri.app/)
-[![Portable Size](https://img.shields.io/badge/Portable%20EXE-6.76%20MB-a855f7?style=for-the-badge)](#download--release-verification)
+### 🌐 Language / انتخاب زبان
+[![English](https://img.shields.io/badge/🇬🇧_English-Active-00e676?style=for-the-badge)](README.md)
+&nbsp;
+[![Persian](https://img.shields.io/badge/🇮🇷_فارسی_(Persian)-خواندن_به_فارسی-38bdf8?style=for-the-badge)](README.fa.md)
+
+<br />
+
+[![Latest Release](https://img.shields.io/github/v/release/airezam/wg-scanner-ultimate?style=for-the-badge&color=00e676&label=Release)](https://github.com/airezam/wg-scanner-ultimate/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/airezam/wg-scanner-ultimate/total?style=for-the-badge&color=22d3ee&label=Downloads)](https://github.com/airezam/wg-scanner-ultimate/releases)
+[![Stars](https://img.shields.io/github/stars/airezam/wg-scanner-ultimate?style=for-the-badge&color=fbbf24&label=Stars)](https://github.com/airezam/wg-scanner-ultimate/stargazers)
+[![Rust](https://img.shields.io/badge/Core-100%25_Rust_%2B_Tokio-f97316?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Tauri v2](https://img.shields.io/badge/UI-Tauri_v2-38bdf8?style=for-the-badge&logo=tauri&logoColor=white)](https://v2.tauri.app/)
+[![Portable Size](https://img.shields.io/badge/Portable_EXE-6.76_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 
-[![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/airezvm)
-[![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/airezam)
-[![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/airezam)
+<br />
 
-> **made with ❤️ by [Alireza Derakhshani (@airezvm)](https://t.me/airezvm)**
+[![Download Portable EXE](https://img.shields.io/badge/⬇️_DOWNLOAD_WGScannerUltimate__v1.0.exe_(6.76_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe)
+
+<br />
+
+[![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/airezvm)
+&nbsp;
+[![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/airezam)
+&nbsp;
+[![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/airezam)
 
 </div>
 
 ---
 
-## 🔥 Why Rust + Tauri v2? (Quantum Apex Architecture)
+<div dir="rtl" align="right">
 
-| Metric | Legacy Python + PySide6 | **Rust + Tauri v2 (Quantum Apex)** |
+> **🇮🇷 نسخه فارسی راهنما آماده است!** برای مطالعه کامل امکانات، راهنمای نصب، کلیدهای میانبر و جزئیات به زبان فارسی روی [**README.fa.md**](README.fa.md) کلیک کنید.  
+> **WG Scanner Ultimate** یک ابزار پرچمدار ۱۰۰٪ نوشته‌شده با **Rust + Tauri v2** (فقط `6.76 MB` پرتابل و بدون نیاز به نصب) برای اسکن رمزنگاری‌شده واقعی سرورهای **WireGuard / AmneziaWG / Cloudflare WARP**، تشخیص DPI و مدیریت مستقیم تانل با رابط کاربری **فارسی (RTL) و انگلیسی** است.
+
+</div>
+
+---
+
+## 🚀 Why Quantum Apex (Rust + Tauri v2)?
+
+Built from scratch in **100% Pure Rust** with `tokio` async multi-socket networking and a hardware-accelerated **Tauri v2 Cyber-SOC Glassmorphism UI** — replacing bulky interpreter bundles with a razor-sharp native Windows binary.
+
+| Benchmark / Metric | Legacy Python + PySide6 | **WG Scanner Ultimate (Rust + Tauri v2)** |
 | :--- | :---: | :---: |
-| **Single Portable `.exe` Size** | `50.6 MB` | **`6.76 MB`** *(7.5× smaller!)* |
-| **Async UDP Handshake Engine** | Python `asyncio` | **Native `tokio` Multi-Socket Rust** |
-| **Noise_IKpsk2 Cryptography** | Python + PyNaCl wrapper | **Zero-Overhead `x25519-dalek` + `BLAKE2s` + `ChaCha20-Poly1305`** |
-| **Cold Startup Speed** | ~2.5–4s (PyInstaller unpack) | **Instant (<0.3s, zero unpack!)** |
-| **RAM Footprint** | ~120–180 MB | **Ultra-Low Native Footprint** |
-| **Zero-Clutter Guarantee** | ✅ `%APPDATA%` / `%TEMP%` | ✅ **Verified 0 files beside `.exe`** |
+| **Portable Single-File `.exe`** | `50.6 MB` | **`6.76 MB`** *(7.5× smaller!)* |
+| **Cold Startup Time** | ~2.5–4.0s *(PyInstaller unpack)* | **`< 0.3s`** *(instant native boot)* |
+| **Noise_IKpsk2 Cryptography** | Python wrapper | **Native `x25519-dalek` + `BLAKE2s` + `ChaCha20-Poly1305`** *(verified byte-for-byte vs OpenSSL)* |
+| **Async UDP Pacing Engine** | Python `asyncio` | **Multi-Socket `tokio` + Deadline Pacing** *(bypasses Windows 15.6ms sleep quantization)* |
+| **Zero-Clutter Guarantee** | `%APPDATA%` / `%TEMP%` | **Verified `0` files created beside `.exe`** *(DPAPI-encrypted secrets)* |
+| **UI & Language Support** | Qt Desktop | **5 Neon Themes • Full Persian RTL & English LTR • 60fps Adaptive Radar** |
 
 ---
 
-## ✨ Key Capabilities (امکانات کلیدی)
+## 🧠 System Architecture
 
-### 1. 🔬 Pure-Rust Cryptographic WireGuard & AmneziaWG Scanner
-- **Authentic `Noise_IKpsk2` Handshake Verification**: Real X25519 + BLAKE2s + ChaCha20-Poly1305 Message-1 initiation & cryptographic Message-2 MAC/tag verification (with per-server `PresharedKey` support) to separate **`✓ VERIFIED`** servers from **`⚠ COOKIE`** (overloaded) and **`✕ SPOOFED`** (DPI fake replies).
-- **AmneziaWG 1.0 / 1.5 / 2.0 Full Support**: `Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1–H4`, `I1` CPS Packet Crafting (QUIC / DNS / HTTP3 presets), real-time **Shannon Entropy & Stealth Score (0–100)** analyzer, and **6-Profile AWG Auto-Tuner**.
-- **Precision Telemetry & Ranking**: IQR Trimmed Mean, RFC 3550 Jitter, P50/P95/P99, Burst Loss, ITU-T **MOS Score**, Gaming Readiness Badge, and Historical Trust %.
-- **Multi-Port & Smart Scanning**: Default ports include `443, 80, 53, 123, 1194, 51820, 65142`, plus Discovery, Deep 32-Port Matrix, Native Endpoint Ports, Smart 2-Stage CIDR/WARP Scanner, Neighbor `/24` Scanner, Stealth Anti-IDS Pacing, Adaptive Backoff, and Live Pause/Resume.
+```mermaid
+flowchart LR
+    UI["Cyber-SOC UI (Tauri v2)\n5 Themes • FA RTL / EN LTR\nRadar • World Map • Heatmap"]
+    IPC["60 Typed Tauri IPC Commands\nReal-Time Event Streams"]
+    ENG["Pure-Rust Async Engine (Tokio)\n4x IPv4 + IPv6 UDP Sockets\nDeadline Pacing"]
+    CRY["Noise_IKpsk2 & AmneziaWG 2.0\nX25519 • BLAKE2s • ChaCha20-Poly1305\nVerified / Cookie / Spoofed Forensics"]
+    TUN["Direct Tunnel & Protection\n<100ms wg.exe Hot-Swap\nWindows Firewall Kill-Switch"]
+    DIAG["DPI Forensics & DNS Suite\n10s Speed Curve • Auto-MTU\nConcurrent DoH/DoT & Anti-Sanction DNS"]
+    EXP["Universal Importer & Exporters\nDrag & Drop • Telegram Extractor • WARP\nSing-box • Mihomo • Xray • MikroTik • OpenWrt"]
 
-### 2. 🛡️ Direct Tunnel Manager & Bulletproof Windows Protection
-- **`<100ms` Live Hot-Swap (`wg.exe set`)**: Switch between servers/ports instantly without tearing down the WireGuard Windows service (with automatic PSK-aware safe switching).
-- **Bulletproof Windows Firewall Kill-Switch**: Subtracts the active WireGuard endpoint IP and LAN CIDRs from outbound IPv4 block rules so Windows Firewall's *Block-overrides-Allow* architecture never drops your active tunnel while blocking 100% of leaks.
-- **Process-Aware Watchdog Safe Mode**: Protects active games/calls/meetings from unwanted automatic reconnects.
-- **Zero-Clutter Architecture**: Never writes any config, database, or temp file next to the `.exe`. Settings & history live cleanly in `%APPDATA%\WGScannerUltimate` (with Windows DPAPI secret encryption), temporary tunnel files in `%TEMP%\WGScannerUltimate`, and encrypted `.wgvault` backups use ChaCha20-Poly1305 + PBKDF2-SHA256 (200,000 iterations).
-
-### 3. 🧪 Deep Network & DPI Forensics Suite
-- **DPI Fingerprint Analyzer + 1-Click Auto-Fix**
-- **10s Live Speed Curve** (detects 3-second ISP DPI throttling traps) + Full Download/Upload/Cloudflare Colo Probe
-- **Auto-MTU Binary Search**, **Packet Size Policing (64/512/1280B)**, **TLS MTU Sanity**, **Dual-Stack IPv4/IPv6 & IPv6 Leak Check**, **Bufferbloat Grade (A+..F)**
-- **DoH / DoT Benchmark** + **Anti-Sanction DNS Benchmark & 1-Click Windows Adapter Switcher** (Shecan, Electro, Radar, 403, Begzar, Cloudflare, Quad9)
-- **Game Route Profiler** (Valorant, CS2, Warzone, Dota 2, LoL, Fortnite, Apex, PUBG), **Visual Hop-by-Hop Traceroute Bottleneck Chart**, **AI/Gaming/Social/Dev Readiness Matrix**, **Live Parallel Duel Oscilloscope**, and **30s Continuous Soak Test**.
-
-### 4. 📦 Smart Importer & Universal Exporter Studio
-- **Zero-Friction Importer**: Native Drag & Drop anywhere on the window for folders, `.zip` packs, `.conf` files, `wireguard://` URIs, **Messy Persian Telegram Post Extractor**, Subscription URLs (Base64/plain), IPv4/IPv6 CIDRs, **1-Click Cloudflare WARP Registration**, and **Account Key Expiration Auditor**.
-- **Multi-Client Exporters**: Standard `.conf`, `wireguard://`, **Sing-box JSON** (with Multi-Hop WG→WARP & WARP-in-WARP), **Clash/Mihomo YAML**, **Xray/v2rayN JSON**, **MikroTik REST/SSH Push + 1-Click Rollback + Netwatch Failover**, **OpenWrt UCI**, Diverse Anti-SPOF Failover Packs, LAN/Iran Split-Tunnel Bypass, Domain→CIDR Resolver, and **60s Tokenized LAN Wi-Fi Quick Share**.
-- **Visual Studio & Cyber-SOC UI**: Full **Persian RTL & English LTR**, 5 Neon Glassmorphism Themes, 60fps Canvas Radar, Interactive World Latency Map, 24h Port Heatmap, Telegram Share Card PNG, Multi-QR Pack Sheet, ISP Daily Report Card PNG, Command Palette (`Ctrl+K`), Privacy Mode (`Ctrl+P`), and Panic Disconnect (`Shift+Esc`).
-
----
-
-## 📦 Download & Release Verification
-
-Download the standalone portable executable **`WGScannerUltimate_v1.0.exe`** (no installer, no Python, no external DLLs — runs natively on Windows 10/11 with built-in WebView2):
-
-- **File**: `WGScannerUltimate_v1.0.exe`
-- **Size**: `6.76 MB` (`7,093,248 bytes`)
-- **SHA-256**: `CB33FBABB59E52ABC776D9C2BC86AC01BA87D732E114224996CCE7B495953744`
-
-Verify integrity in PowerShell:
-```powershell
-Get-FileHash .\WGScannerUltimate_v1.0.exe -Algorithm SHA256
+    UI <--> IPC
+    IPC --> ENG
+    ENG --> CRY
+    IPC --> TUN
+    IPC --> DIAG
+    IPC --> EXP
 ```
+
+---
+
+## ✨ Feature Matrix
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔬 Cryptographic Scanner & Anti-DPI
+- **Authentic `Noise_IKpsk2` Handshake**: Full X25519 + BLAKE2s + ChaCha20-Poly1305 Message-1 & cryptographic Message-2 MAC/tag verification (with per-server `PresharedKey` support).
+- **Anti-Spoof Forensics**: Accurately separates **`✓ VERIFIED`** endpoints from **`⚠ COOKIE`** (overloaded) and **`✕ SPOOFED`** (DPI fake replies).
+- **AmneziaWG 1.0 / 1.5 / 2.0**: Full `Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1–H4`, `I1` CPS Packet Crafting (QUIC / DNS / HTTP3), **Shannon Entropy & Stealth Score (0–100)**, and **6-Profile AWG Auto-Tuner**.
+- **Precision Telemetry**: IQR Trimmed Mean, RFC 3550 Jitter, P50/P95/P99, Burst Loss, ITU-T **MOS Score**, Gaming Readiness Badge, and Historical Trust %.
+- **Smart Scan Modes**: Default ports (`443, 80, 53, 123, 1194, 51820, 65142`), 18-Port Discovery, 32-Port Matrix, Smart 2-Stage CIDR/WARP Scanner, Neighbor `/24` Hunt, Stealth Anti-IDS Pacing, and Pause/Resume.
+
+</td>
+<td width="50%" valign="top">
+
+### 🛡️ Tunnel Manager & Bulletproof Security
+- **`<100ms` Live Hot-Swap (`wg.exe set`)**: Switch servers/ports instantaneously without tearing down your WireGuard Windows service (PSK-aware safe switching).
+- **Windows Firewall Kill-Switch**: Mathematically subtracts your active WireGuard endpoint IP and LAN CIDRs from outbound block rules — zero IP leaks, auto-disarms cleanly on exit.
+- **Process-Aware Watchdog Safe Mode**: Protects active games, calls, or meetings from disruptive auto-reconnects.
+- **100% Zero-Clutter Storage**: Never writes a single file beside the `.exe`. Settings & history stay cleanly inside `%APPDATA%\WGScannerUltimate` with **Windows DPAPI** secret protection; temp files auto-clean from `%TEMP%\WGScannerUltimate`.
+- **Encrypted `.wgvault` Backups**: Portable ChaCha20-Poly1305 + PBKDF2-SHA256 (200,000 iterations) vault export/import.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🧪 Network Forensics, Gaming & DNS
+- **DPI Fingerprint Analyzer + 1-Click Auto-Fix**: Detects WireGuard header filtering, UDP 53 blocks, and optimal Path MTU.
+- **10s Live Speed Curve**: Spots 3-second ISP DPI throttling traps and 10KB-drop stalls in real time.
+- **Concurrent DNS Benchmark + Adapter Switcher**: Benchmarks Anti-Sanction DNS (Shecan, Electro, Radar, 403, Begzar, Cloudflare, Quad9) & DoH/DoT concurrently and applies to your Windows Wi-Fi/Ethernet adapter in 1 click.
+- **Esports & Route Suite**: Game Route Profiler (Valorant, CS2, Warzone, Dota 2, LoL, Fortnite, Apex, PUBG), Bufferbloat (`A+..F`), Packet Policing (`64/512/1280B`), TLS MTU Sanity, IPv6 Leak Check, Visual Traceroute Bottleneck Chart, Live Parallel Duel Oscilloscope, and 30s Continuous Soak Test.
+
+</td>
+<td width="50%" valign="top">
+
+### 📦 Universal Importer & Exporter Studio
+- **Zero-Friction Importer**: Native Drag & Drop anywhere on the window for folders, `.zip` bundles, `.conf` files, `wireguard://` URIs, **Messy Persian Telegram Post Extractor**, Subscription URLs, CIDR ranges, **1-Click Cloudflare WARP Registration**, and **Account Key Auditor**.
+- **Every Modern Client Supported**:
+  - Standard WireGuard / AmneziaWG `.conf` & `wireguard://`
+  - **Sing-box JSON** *(with Multi-Hop WG→WARP & WARP-in-WARP)*
+  - **Clash Meta / Mihomo YAML** *(with WARP `reserved` + `dialer-proxy`)*
+  - **Xray / v2rayN JSON**
+  - **MikroTik RouterOS v7** *(REST/SSH Push + 1-Click Rollback + Netwatch Failover)* & **OpenWrt UCI**
+- **Share & Visual Studio**: LAN 60s Tokenized Wi-Fi Quick Share QR, Telegram Share Card PNG, Multi-QR Contact Sheet PNG, ISP Daily Report Card PNG, and Config Diff Viewer.
+
+</td>
+</tr>
+</table>
+
+---
+
+## ⌨️ Power-User Keyboard Shortcuts
+
+| Shortcut | Action |
+| :---: | :--- |
+| `Ctrl + K` | Open **Command Palette** (instant access to every tool & theme) |
+| `Ctrl + Enter` | **Connect / Hot-Swap** selected server |
+| `Ctrl + Q` | Show **Mobile QR Code** for selected server |
+| `Ctrl + P` | Toggle **Privacy / Streamer Mode** (masks IPs & PrivateKeys) |
+| `Shift + Esc` | **Emergency Panic Disconnect** (stops scan, disconnects, clears clipboard, hides window) |
+| `Space` | **Pause / Resume** active scan |
+| `Ctrl + / -` | Adjust table font size |
+
+---
+
+## ⬇️ Download & Verification
+
+Download the standalone portable Windows executable — **no installer, no Python, no external DLLs**:
+
+1. Download [**`WGScannerUltimate_v1.0.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.0.exe) (`6.76 MB`)
+2. Verify cryptographic integrity in PowerShell:
+   ```powershell
+   Get-FileHash .\WGScannerUltimate_v1.0.exe -Algorithm SHA256
+   ```
+   Expected **SHA-256**:
+   ```text
+   CB33FBABB59E52ABC776D9C2BC86AC01BA87D732E114224996CCE7B495953744
+   ```
+
+<details>
+<summary><b>🛡️ Note about Windows SmartScreen / Windows Defender (False Positives)</b></summary>
+
+Because `WGScannerUltimate_v1.0.exe` is an independent, open-source, unsigned Windows binary that sends high-rate UDP WireGuard handshakes and interacts with `wireguard.exe` / `netsh`, Windows SmartScreen or Defender may show a generic warning on first launch.
+
+- Every line of source code is **100% open-source** in this repository and compiled transparently via [GitHub Actions](.github/workflows/release.yml).
+- You can verify the SHA-256 hash above or build the `.exe` yourself from source in 2 commands below.
+- If Defender quarantines the binary, restore/allow it in **Windows Security → Protection History** or add its folder to **Exclusions**.
+
+</details>
 
 ---
 
 ## 🛠️ Build From Source (Windows)
 
-### Prerequisites
-- [Rust Toolchain](https://rustup.rs/) (`cargo` / `rustc` stable)
-- [Visual Studio 2022 C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (Desktop development with C++)
-- Windows 10/11 (WebView2 runtime is pre-installed on Windows 11 and modern Windows 10)
+**Prerequisites:** [Rust Toolchain](https://rustup.rs/) + [Visual Studio 2022 C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (Windows 10/11 WebView2 is built-in).
 
-### Test & Build
 ```powershell
-cd src-tauri
+git clone https://github.com/airezam/wg-scanner-ultimate.git
+cd wg-scanner-ultimate\src-tauri
 cargo test
 cargo build --release
 ```
-The optimized standalone portable executable is produced at:
-```text
-src-tauri\target\release\wg-scanner-ultimate.exe
-```
+
+Output standalone binary: `src-tauri\target\release\wg-scanner-ultimate.exe`
 
 ---
 
-## 👨‍💻 Developer & Connect (سازنده)
+## 👨‍💻 Creator & Connect
 
 <div align="center">
 
-**Alireza Derakhshani** — *Creator & Lead Developer*
+### **Alireza Derakhshani**
+*Creator & Lead Developer*
 
-[![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/airezvm)
-[![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/airezam)
-[![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/airezam)
+[![Telegram](https://img.shields.io/badge/Telegram-@airezvm-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/airezvm)
+&nbsp;
+[![Instagram](https://img.shields.io/badge/Instagram-@airezam-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/airezam)
+&nbsp;
+[![GitHub](https://img.shields.io/badge/GitHub-@airezam-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/airezam)
 
-*made with ❤️ by [@airezvm](https://t.me/airezvm)*
+<br />
+
+*made with ❤️ by [@airezvm](https://t.me/airezvm) • Released under the [MIT License](LICENSE)*
+
+⭐ **If you find this project useful, please give it a Star on GitHub!**
 
 </div>
-
----
-
-## 📜 License
-
-Released under the [MIT License](LICENSE).
