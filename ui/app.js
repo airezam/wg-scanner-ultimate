@@ -27,13 +27,47 @@ const I18N = {
   }
 };
 
-const TACTICAL_SCENARIOS = {
-  "Fiber / Wi-Fi Fast": { preset: "Daily / Fast", mtu: "1380", rate: 350, fast_skip: true, stealth: false, awg: false, ports: "443,80,53,123,1194,51820,65142" },
-  "Mobile 4G/5G (Irancell/MCI)": { preset: "Daily / Fast", mtu: "1280", rate: 160, fast_skip: true, stealth: true, awg: false, ports: "443,53,123,2408,51820,80,65142" },
-  "Heavy DPI (AWG 1.5 QUIC + Stealth)": { preset: "Strict Censorship", mtu: "1280", rate: 90, fast_skip: false, stealth: true, awg: true, ports: "443,53,123,2408,1701,500,4500,51820", i1: "<b 0xc30000000108><r 8><b 0x08><r 8><b 0x00><r 48>" },
-  "Blackout Survival (18 Ports Slow)": { preset: "Strict Censorship", mtu: "1280", rate: 60, fast_skip: false, stealth: true, awg: true, ports: "443,80,53,123,1194,65142,51820,500,4500,8080,8443,1701,2083,2408,4433,5349,854,859" },
-  "Esports Pro Gaming (P99 + MOS)": { preset: "Gaming", mtu: "1360", rate: 220, fast_skip: true, stealth: false, awg: false, ports: "443,51820,1194,123,53,2408" }
+const PORT_PACKS = {
+  default16: "443,80,53,123,1194,51820,65142,2408,500,4500,1701,2083,4433,8080,8443,5349",
+  windscribe: "443,80,53,123,1194,51820,65142",
+  mullvad: "51820,51821,51822,443,53,123,1194,2049,2050,4000,4433,4500,5060,8080,8443,48574",
+  antidpi: "443,53,123,80,500,4500,1701,2408,3478,5349,4433,2083,2087,2096,8443,51820",
+  warp18: "2408,1701,500,4500,854,859,864,878,880,890,891,894,903,908,928,934,939,942",
+  warp54: "2408,1701,500,4500,854,859,864,878,880,890,891,894,903,908,928,934,939,942,943,945,946,955,968,987,988,1002,1010,1014,1018,1070,1074,1180,1387,1843,2371,2506,3138,3476,3581,3854,4177,4198,4233,5279,5956,7103,7152,7156,7281,7559,8319,8742,8854,8886",
+  disc36: "443,80,53,123,1194,51820,65142,2408,500,4500,1701,2083,2087,2096,4433,5349,8080,8443,854,859,864,878,880,890,903,908,1195,1337,2049,2050,3478,4000,5060,51821,51822,58237",
+  deep64: "443,80,53,123,1194,51820,65142,2408,500,4500,1701,2083,2087,2096,4433,5349,8080,8443,854,859,864,878,880,890,891,894,903,908,928,934,939,942,943,945,946,955,968,987,988,1002,1010,1014,1018,1070,1074,1180,1195,1196,1337,1637,1843,2049,2050,2371,2506,3074,3478,4000,5060,10000,48574,51821,51822,58237"
 };
+
+const TACTICAL_SCENARIOS = {
+  "Fiber / Wi-Fi Fast": { preset: "Daily / Fast", mtu: "1380", rate: 350, fast_skip: true, stealth: false, awg: false, ports: PORT_PACKS.default16 },
+  "Mobile 4G/5G (Irancell/MCI)": { preset: "Daily / Fast", mtu: "1280", rate: 160, fast_skip: true, stealth: true, awg: false, ports: PORT_PACKS.antidpi },
+  "Heavy DPI (AWG 1.5 QUIC + Stealth)": { preset: "Strict Censorship", mtu: "1280", rate: 90, fast_skip: false, stealth: true, awg: true, ports: PORT_PACKS.antidpi, i1: "<b 0xc30000000108><r 8><b 0x08><r 8><b 0x00><r 48>" },
+  "Blackout Survival (36 Ports Slow)": { preset: "Strict Censorship", mtu: "1280", rate: 60, fast_skip: false, stealth: true, awg: true, ports: PORT_PACKS.disc36 },
+  "Esports Pro Gaming (P99 + MOS)": { preset: "Gaming", mtu: "1360", rate: 220, fast_skip: true, stealth: false, awg: false, ports: "443,51820,1194,123,53,2408,4433,5349,8443" }
+};
+
+function parsePortsInput(text) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of String(text || "").split(/[\s,;]+/)) {
+    const t = raw.trim();
+    if (!t) continue;
+    if (t.includes("-")) {
+      const [a, b] = t.split("-").map(x => parseInt(x.trim(), 10));
+      if (a >= 1 && a <= 65535 && b >= 1 && b <= 65535) {
+        const lo = Math.min(a, b), hi = Math.min(Math.max(a, b), lo + 256);
+        for (let p = lo; p <= hi && out.length < 512; p++) {
+          if (!seen.has(p)) { seen.add(p); out.push(p); }
+        }
+      }
+    } else {
+      const p = parseInt(t, 10);
+      if (p >= 1 && p <= 65535 && !seen.has(p)) { seen.add(p); out.push(p); }
+    }
+    if (out.length >= 512) break;
+  }
+  return out.length ? out : PORT_PACKS.default16.split(",").map(Number);
+}
 
 const WARP_PRESETS = {
   sample: "162.159.192.0/26\n162.159.193.0/26",
@@ -189,7 +223,7 @@ function populateSettingsUI(cfg) {
   selP.value = cfg.active_profile || "Default";
   $("selIsp").value = cfg.isp_name || "Wi-Fi";
   $("selPreset").value = cfg.preset || "Daily / Fast";
-  $("edPorts").value = (cfg.ports || [443, 80, 53, 123, 1194, 51820, 65142]).join(",");
+  $("edPorts").value = (cfg.ports && cfg.ports.length ? cfg.ports : PORT_PACKS.default16.split(",")).join(",");
   $("edCountry").value = cfg.country_filter || "";
   $("chkFastSkip").checked = !!cfg.fast_skip;
   $("chkStab").checked = !!cfg.stability_test;
@@ -250,8 +284,7 @@ function collectSettings() {
   s.active_profile = $("selProfile").value;
   s.isp_name = $("selIsp").value;
   s.preset = $("selPreset").value;
-  s.ports = $("edPorts").value.split(/[\s,;]+/).map(x => parseInt(x, 10)).filter(n => n >= 1 && n <= 65535);
-  if (!s.ports.length) s.ports = [443, 80, 53, 123, 1194, 51820, 65142];
+  s.ports = parsePortsInput($("edPorts").value);
   s.country_filter = $("edCountry").value.trim();
   s.fast_skip = $("chkFastSkip").checked;
   s.stability_test = $("chkStab").checked;
@@ -892,7 +925,7 @@ function openCommandPalette() {
   const cmds = [
     ["Start / Stop Full Scan", "Scanner", () => runScan("full")],
     ["3s Favorites Quick-Check", "Scanner", () => runScan("favs")],
-    ["Discover 18 Open Ports", "Scanner", () => runScan("discover18")],
+    ["Discover 36 Open Ports", "Scanner", () => runScan("discover18")],
     ["⚡ Auto-Optimize ISP Wizard", "Wizard", runAutoIspWizard],
     ["Run DPI Fingerprint Analyzer", "Anti-DPI", () => { switchPage(1); $("btnRunDpi").click(); }],
     ["Run 10s Speed Curve (Throttling Trap)", "Anti-DPI", () => { switchPage(1); $("btnSpeedCurve").click(); }],
@@ -941,7 +974,7 @@ function showContextMenu(x, y, row) {
     null,
     ["Live Parallel Duel Chart", () => openLiveDuelModal([row])],
     ["30s Continuous Soak Test", () => openSoakModal(row)],
-    ["Single-Server 32-Port Matrix", () => runScan("matrix32", { target_row: row })],
+    ["Single-Server 64-Port Matrix", () => runScan("matrix32", { target_row: row })],
     ["Hunt Neighbor /24 IPs", () => runScan("neighbor24", { target_row: row })],
     ["Visual Route Hop Bottleneck Chart", () => openVisualTraceroute(row)],
     ["Config Diff (Select 2 Rows)", openConfigDiff],
@@ -1169,7 +1202,20 @@ async function boot() {
     }
   };
 
-  // Tactical Scenarios & Re-Rank Pills
+  // Tactical Scenarios, Port Packs & Re-Rank Pills
+  $("selPortPack").onchange = () => {
+    const k = $("selPortPack").value;
+    if (!k || !PORT_PACKS[k]) return;
+    $("edPorts").value = PORT_PACKS[k];
+    const cnt = parsePortsInput(PORT_PACKS[k]).length;
+    saveSettingsNow(true);
+    toast(`Loaded Port Pack (${cnt} ports)!`, "accent");
+    $("selPortPack").value = "";
+  };
+  $("btnLoadWarpAllPorts").onclick = () => {
+    $("edCidrPorts").value = PORT_PACKS.warp54;
+    toast("Loaded all 54 official Cloudflare WARP ports!", "accent");
+  };
   $("selTactical").onchange = () => {
     const sc = TACTICAL_SCENARIOS[$("selTactical").value];
     if (!sc) return;

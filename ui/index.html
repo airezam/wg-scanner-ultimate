@@ -116,7 +116,7 @@
               <option>Fiber / Wi-Fi Fast</option>
               <option>Mobile 4G/5G (Irancell/MCI)</option>
               <option>Heavy DPI (AWG 1.5 QUIC + Stealth)</option>
-              <option>Blackout Survival (18 Ports Slow)</option>
+              <option>Blackout Survival (36 Ports Slow)</option>
               <option>Esports Pro Gaming (P99 + MOS)</option>
             </select>
             <span class="c-mut">Preset:</span>
@@ -124,8 +124,19 @@
               <option>Daily / Fast</option><option>Gaming</option><option>Strict Censorship</option>
             </select>
             <span class="c-mut">Ports:</span>
-            <input type="text" id="edPorts" class="mono" style="flex:1; min-width:170px;" value="443,80,53,123,1194,51820,65142" />
-            <button class="btn sm" id="btnDisc18">Discover 18</button>
+            <select id="selPortPack" style="max-width:155px;" title="Quick-load curated port packs">
+              <option value="">Port Packs...</option>
+              <option value="default16">Universal (16 Ports)</option>
+              <option value="windscribe">Windscribe + WG (7)</option>
+              <option value="mullvad">Mullvad/Proton (16)</option>
+              <option value="antidpi">Iran Anti-DPI (16)</option>
+              <option value="warp18">WARP Core (18)</option>
+              <option value="warp54">WARP Full (54)</option>
+              <option value="disc36">Full Discovery (36)</option>
+              <option value="deep64">Ultra Matrix (64)</option>
+            </select>
+            <input type="text" id="edPorts" class="mono" style="flex:1; min-width:170px;" value="443,80,53,123,1194,51820,65142,2408,500,4500,1701,2083,4433,8080,8443,5349" title="Comma-separated ports or ranges (e.g. 443,51820-51825)" />
+            <button class="btn sm" id="btnDisc18">Discover 36</button>
             <span class="c-mut">Country:</span>
             <input type="text" id="edCountry" placeholder="DE, NL..." style="width:105px;" />
             <span class="mono c-mut" id="lblAwgBadge" style="font-size:11px; font-weight:700;">AWG: OFF</span>
@@ -351,7 +362,8 @@
             <span class="c-mut">Peer PubKey:</span>
             <input type="text" id="edCidrPub" class="mono" style="flex:2;" value="bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=" />
             <span class="c-mut">Ports:</span>
-            <input type="text" id="edCidrPorts" class="mono" style="flex:1;" value="2408, 1701, 500, 4500, 854, 859" />
+            <input type="text" id="edCidrPorts" class="mono" style="flex:1;" value="2408, 1701, 500, 4500, 854, 859, 864, 878, 880, 890, 891, 894, 903, 908, 928, 934, 939, 942" />
+            <button class="btn sm" id="btnLoadWarpAllPorts">All 54 WARP Ports</button>
           </div>
           <textarea id="txtCidr" rows="3">162.159.192.0/26
 162.159.193.0/26</textarea>

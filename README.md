@@ -110,7 +110,7 @@ flowchart LR
 - **Anti-Spoof Forensics**: Accurately separates **`✓ VERIFIED`** endpoints from **`⚠ COOKIE`** (overloaded) and **`✕ SPOOFED`** (DPI fake replies).
 - **AmneziaWG 1.0 / 1.5 / 2.0**: Full `Jc`, `Jmin`, `Jmax`, `S1`, `S2`, `H1–H4`, `I1` CPS Packet Crafting (QUIC / DNS / HTTP3), **Shannon Entropy & Stealth Score (0–100)**, and **6-Profile AWG Auto-Tuner**.
 - **Precision Telemetry**: IQR Trimmed Mean, RFC 3550 Jitter, P50/P95/P99, Burst Loss, ITU-T **MOS Score**, Gaming Readiness Badge, and Historical Trust %.
-- **Smart Scan Modes**: Default ports (`443, 80, 53, 123, 1194, 51820, 65142`), 18-Port Discovery, 32-Port Matrix, Smart 2-Stage CIDR/WARP Scanner, Neighbor `/24` Hunt, Stealth Anti-IDS Pacing, and Pause/Resume.
+- **Smart Scan Modes & Complete Port Packs**: 16 universal default ports (`443, 80, 53, 123, 1194, 51820, 65142, 2408, 500, 4500, 1701, 2083, 4433, 8080, 8443, 5349`), 8 one-click Port Packs (Universal, Windscribe, Mullvad/Proton, Iran Anti-DPI, WARP Core 18, WARP Full 54, Discovery 36, Ultra Matrix 64), custom port range input (`51820-51825`), Neighbor `/24` Hunt, Stealth Anti-IDS Pacing, and Pause/Resume.
 
 </td>
 <td width="50%" valign="top">
@@ -177,7 +177,7 @@ Download the standalone portable Windows executable — **no installer, no Pytho
    ```
    Expected **SHA-256**:
    ```text
-   CB33FBABB59E52ABC776D9C2BC86AC01BA87D732E114224996CCE7B495953744
+   32EC9B3E662E8D90CB3DE67CA8C26598A1912CF4D22E903614D83C320638BA9D
    ```
 
 <details>

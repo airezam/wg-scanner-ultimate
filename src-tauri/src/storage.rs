@@ -185,7 +185,7 @@ pub fn load_settings(data_dir: &Path) -> AppSettings {
             s.active_profile = first;
         }
     }
-    if s.ports.is_empty() {
+    if s.ports.is_empty() || s.ports == [443, 80, 53, 123, 1194, 51820, 65142] {
         s.ports = DEFAULT_PORTS.to_vec();
     }
     s
@@ -281,10 +281,29 @@ pub fn is_blacklisted(settings: &AppSettings, key: &str) -> bool {
 pub fn parse_ports_str(text: &str) -> Vec<u16> {
     let mut out = Vec::new();
     for tok in text.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
-        if let Ok(p) = tok.trim().parse::<u16>() {
+        let t = tok.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if let Some((a, b)) = t.split_once('-') {
+            if let (Ok(lo), Ok(hi)) = (a.trim().parse::<u16>(), b.trim().parse::<u16>()) {
+                let (start, end) = if lo <= hi { (lo, hi) } else { (hi, lo) };
+                for p in start.max(1)..=end.min(start.saturating_add(256)) {
+                    if !out.contains(&p) {
+                        out.push(p);
+                    }
+                    if out.len() >= 512 {
+                        break;
+                    }
+                }
+            }
+        } else if let Ok(p) = t.parse::<u16>() {
             if p >= 1 && !out.contains(&p) {
                 out.push(p);
             }
+        }
+        if out.len() >= 512 {
+            break;
         }
     }
     if out.is_empty() {
@@ -381,4 +400,22 @@ pub fn import_encrypted_vault(data_dir: &Path, password: &str, in_path: &Path) -
     save_settings(data_dir, &payload.settings)?;
     let _g = STORAGE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     atomic_write_json(&data_dir.join("scan_history.json"), &payload.history)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::constants::{DEEP_SINGLE_SERVER_PORTS, DISCOVERY_PORTS, WARP_DEFAULT_PORTS};
+
+    #[test]
+    fn test_ports_completeness_and_range_parser() {
+        assert!(DEFAULT_PORTS.contains(&51820));
+        assert!(DEFAULT_PORTS.contains(&443));
+        assert!(DEFAULT_PORTS.contains(&2408));
+        assert_eq!(DEFAULT_PORTS.len(), 16);
+        assert_eq!(DISCOVERY_PORTS.len(), 36);
+        assert_eq!(DEEP_SINGLE_SERVER_PORTS.len(), 64);
+        assert_eq!(WARP_DEFAULT_PORTS.len(), 54);
+        assert_eq!(parse_ports_str("443, 51820-51822, 443"), vec![443, 51820, 51821, 51822]);
+    }
 }
