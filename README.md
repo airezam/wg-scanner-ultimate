@@ -44,6 +44,14 @@
 
 ---
 
+## 🖥️ Cyber-SOC Dashboard Preview
+
+<div align="center">
+  <img src="assets/ui-showcase.svg" alt="WG Scanner Ultimate Cyber-SOC Glassmorphism Dashboard" width="96%" />
+</div>
+
+---
+
 ## 🚀 Why Quantum Apex (Rust + Tauri v2)?
 
 Built from scratch in **100% Pure Rust** with `tokio` async multi-socket networking and a hardware-accelerated **Tauri v2 Cyber-SOC Glassmorphism UI** — replacing bulky interpreter bundles with a razor-sharp native Windows binary.

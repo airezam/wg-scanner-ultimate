@@ -37,6 +37,18 @@
 
 <div dir="rtl">
 
+## 🖥️ پیش‌نمایش رابط کاربری Cyber-SOC Glassmorphism
+
+</div>
+
+<div align="center">
+  <img src="assets/ui-showcase.svg" alt="پیش‌نمایش رابط کاربری WG Scanner Ultimate" width="96%" />
+</div>
+
+<div dir="rtl">
+
+---
+
 ## 🚀 چرا نسخه Quantum Apex با زبان Rust و Tauri v2؟
 
 **WG Scanner Ultimate v1.0** یک ابزار تخصصی، فوق‌سریع و پرچمدار برای ویندوز است که **۱۰۰٪ با زبان Rust (`tokio`)** و رابط کاربری مدرن **Cyber-SOC Glassmorphism (Tauri v2)** بازنویسی شده است. این برنامه بدون نیاز به نصب، بدون پایتون و تنها در یک فایل پرتابل **`6.76 MB`** اجرا می‌شود و به‌جای پینگ ساده، از **هندشیک واقعی و رمزنگاری‌شده WireGuard (`Noise_IKpsk2`)** برای کشف بهترین و واقعی‌ترین سرورها و پورت‌های باز روی اینترنت ایران و جهان استفاده می‌کند.

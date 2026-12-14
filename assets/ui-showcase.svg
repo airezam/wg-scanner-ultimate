@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540" fill="none">
+  <defs>
+    <linearGradient id="winBg" x1="0" y1="0" x2="1160" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060911"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2b96f"/>
+      <stop offset="50%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- App Frame -->
+  <rect x="2" y="2" width="1156" height="536" rx="16" fill="url(#winBg)" stroke="url(#goldLine)" stroke-width="1.8"/>
+
+  <!-- Custom Titlebar -->
+  <rect x="3" y="3" width="1154" height="40" rx="15" fill="#090e19"/>
+  <line x1="3" y1="43" x2="1157" y2="43" stroke="#1e293b" stroke-width="1"/>
+  <circle cx="24" cy="23" r="5" fill="#00e676"/>
+  <text x="38" y="27" fill="#f8fafc" font-family="'Segoe UI', sans-serif" font-size="13" font-weight="700">WG Scanner Ultimate v1.0</text>
+  <rect x="206" y="13" width="152" height="20" rx="10" fill="#0f172a" stroke="#e2b96f" stroke-opacity="0.5"/>
+  <text x="282" y="27" text-anchor="middle" fill="#f7dfa8" font-family="Consolas, monospace" font-size="10.5" font-weight="700">made with ❤️ @airezvm</text>
+
+  <!-- Titlebar Pills -->
+  <rect x="812" y="11" width="144" height="24" rx="7" fill="#0d261f" stroke="#00e676" stroke-opacity="0.5"/>
+  <text x="884" y="27" text-anchor="middle" fill="#00e676" font-family="Consolas, monospace" font-size="10.5" font-weight="700">★ ADMIN HOT-SWAP</text>
+  <rect x="964" y="11" width="54" height="24" rx="7" fill="#111827" stroke="#334155"/>
+  <text x="991" y="27" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">EN/FA</text>
+  <rect x="1026" y="11" width="54" height="24" rx="7" fill="#111827" stroke="#334155"/>
+  <text x="1053" y="27" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Ctrl+K</text>
+  <circle cx="1102" cy="23" r="5" fill="#fbbf24"/>
+  <circle cx="1120" cy="23" r="5" fill="#38bdf8"/>
+  <circle cx="1138" cy="23" r="5" fill="#f43f5e"/>
+
+  <!-- Left Sidebar -->
+  <rect x="3" y="44" width="212" height="492" fill="#080c15"/>
+  <line x1="215" y1="44" x2="215" y2="536" stroke="#1e293b" stroke-width="1"/>
+
+  <rect x="14" y="58" width="188" height="34" rx="9" fill="#0d2b22" stroke="#00e676" stroke-opacity="0.55"/>
+  <text x="28" y="79" fill="#00e676" font-family="'Segoe UI', sans-serif" font-size="12.5" font-weight="700">◎  Scanner &amp; Radar</text>
+  <text x="28" y="116" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">⚡  DPI &amp; Diagnostics</text>
+  <text x="28" y="150" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">🎮  Gaming &amp; DNS</text>
+  <text x="28" y="184" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">🌐  CIDR, WARP &amp; AWG</text>
+  <text x="28" y="218" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">📡  Router &amp; Multi-Hop</text>
+  <text x="28" y="252" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">🗺  World Map &amp; Heatmap</text>
+  <text x="28" y="286" fill="#94a3b8" font-family="'Segoe UI', sans-serif" font-size="12.5">⚙  Settings &amp; Vault</text>
+
+  <!-- Sidebar Developer Card -->
+  <rect x="14" y="422" width="188" height="100" rx="12" fill="#0c1322" stroke="#e2b96f" stroke-opacity="0.4"/>
+  <circle cx="40" cy="450" r="16" fill="#0f172a" stroke="#e2b96f" stroke-width="1.6"/>
+  <text x="40" y="454" text-anchor="middle" fill="#f7dfa8" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="800">AD</text>
+  <text x="64" y="447" fill="#f8fafc" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700">Alireza Derakhshani</text>
+  <text x="64" y="462" fill="#00e676" font-family="Consolas, monospace" font-size="10">@airezvm • Creator</text>
+  <rect x="24" y="482" width="52" height="26" rx="6" fill="#0e293b" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="50" y="499" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-size="10.5" font-weight="700">TG</text>
+  <rect x="82" y="482" width="52" height="26" rx="6" fill="#2b1224" stroke="#f472b6" stroke-opacity="0.5"/>
+  <text x="108" y="499" text-anchor="middle" fill="#f472b6" font-family="Consolas, monospace" font-size="10.5" font-weight="700">IG</text>
+  <rect x="140" y="482" width="52" height="26" rx="6" fill="#161b22" stroke="#94a3b8" stroke-opacity="0.5"/>
+  <text x="166" y="499" text-anchor="middle" fill="#e2e8f0" font-family="Consolas, monospace" font-size="10.5" font-weight="700">GH</text>
+
+  <!-- Main Content KPI Row -->
+  <g transform="translate(232, 58)">
+    <rect x="0" y="0" width="218" height="72" rx="12" fill="#0c1322" stroke="#1e293b"/>
+    <text x="16" y="24" fill="#64748b" font-family="Consolas, monospace" font-size="10.5" font-weight="700">BEST VERIFIED PING</text>
+    <text x="16" y="54" fill="#00e676" font-family="Consolas, monospace" font-size="26" font-weight="800">38 ms <tspan font-size="13" fill="#22d3ee">▼4</tspan></text>
+
+    <rect x="232" y="0" width="218" height="72" rx="12" fill="#0c1322" stroke="#1e293b"/>
+    <text x="248" y="24" fill="#64748b" font-family="Consolas, monospace" font-size="10.5" font-weight="700">TOP SERVER GRADE</text>
+    <text x="248" y="54" fill="#f7dfa8" font-family="Consolas, monospace" font-size="24" font-weight="800">S+ • MOS 4.42</text>
+
+    <rect x="464" y="0" width="218" height="72" rx="12" fill="#0c1322" stroke="#1e293b"/>
+    <text x="480" y="24" fill="#64748b" font-family="Consolas, monospace" font-size="10.5" font-weight="700">WORKING PORTS</text>
+    <text x="480" y="54" fill="#38bdf8" font-family="Consolas, monospace" font-size="26" font-weight="800">6 / 7 <tspan font-size="12" fill="#94a3b8">wg:443,51820</tspan></text>
+
+    <rect x="696" y="0" width="212" height="72" rx="12" fill="#0c1322" stroke="#1e293b"/>
+    <text x="712" y="24" fill="#64748b" font-family="Consolas, monospace" font-size="10.5" font-weight="700">CRYPTO FORENSICS</text>
+    <text x="712" y="53" fill="#00e676" font-family="Consolas, monospace" font-size="15" font-weight="700">✓ 48 VER  <tspan fill="#fbbf24">⚠ 2</tspan>  <tspan fill="#f43f5e">✕ 3</tspan></text>
+  </g>
+
+  <!-- Live Radar + Histogram Cards -->
+  <rect x="232" y="144" width="268" height="148" rx="12" fill="#0c1322" stroke="#1e293b"/>
+  <g transform="translate(314, 218)">
+    <circle r="54" stroke="#1e293b" stroke-width="1.2"/>
+    <circle r="35" stroke="#00e676" stroke-opacity="0.3" stroke-dasharray="3 4"/>
+    <path d="M 0 0 L 40 -36 A 54 54 0 0 1 53 -10 Z" fill="#00e676" fill-opacity="0.22"/>
+    <line x1="0" y1="0" x2="40" y2="-36" stroke="#00e676" stroke-width="2"/>
+    <circle cx="24" cy="-18" r="3.5" fill="#00e676"/>
+    <circle cx="-26" cy="18" r="3" fill="#38bdf8"/>
+    <circle cx="30" cy="22" r="3" fill="#f7dfa8"/>
+  </g>
+  <text x="394" y="176" fill="#00e676" font-family="Consolas, monospace" font-size="12" font-weight="700">● RUST ENGINE</text>
+  <text x="394" y="198" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">350 pps • 4x UDP</text>
+  <text x="394" y="218" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">Noise_IKpsk2 ✓</text>
+  <text x="394" y="238" fill="#f7dfa8" font-family="Consolas, monospace" font-size="11">AWG Stealth 94</text>
+  <text x="394" y="264" fill="#38bdf8" font-family="Consolas, monospace" font-size="11">● CONNECTED</text>
+
+  <!-- Histogram Card -->
+  <rect x="514" y="144" width="626" height="148" rx="12" fill="#0c1322" stroke="#1e293b"/>
+  <text x="532" y="168" fill="#94a3b8" font-family="Consolas, monospace" font-size="11" font-weight="700">LATENCY DISTRIBUTION &amp; PORT HEALTH MATRIX</text>
+  <rect x="540" y="188" width="66" height="82" rx="6" fill="#00e676" fill-opacity="0.85"/>
+  <rect x="626" y="206" width="66" height="64" rx="6" fill="#38bdf8" fill-opacity="0.85"/>
+  <rect x="712" y="230" width="66" height="40" rx="6" fill="#fbbf24" fill-opacity="0.85"/>
+  <rect x="798" y="250" width="66" height="20" rx="6" fill="#fb923c" fill-opacity="0.85"/>
+  <text x="573" y="284" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="10">&lt;60ms</text>
+  <text x="659" y="284" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="10">60-110</text>
+  <text x="745" y="284" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="10">110-170</text>
+  <text x="831" y="284" text-anchor="middle" fill="#94a3b8" font-family="Consolas, monospace" font-size="10">170+</text>
+
+  <!-- Mini Port Health Right -->
+  <text x="900" y="196" fill="#00e676" font-family="Consolas, monospace" font-size="12">wg:443    ██████ 96%  38ms</text>
+  <text x="900" y="218" fill="#00e676" font-family="Consolas, monospace" font-size="12">wg:51820  █████░ 84%  41ms</text>
+  <text x="900" y="240" fill="#38bdf8" font-family="Consolas, monospace" font-size="12">wg:53     ████░░ 68%  49ms</text>
+  <text x="900" y="262" fill="#fbbf24" font-family="Consolas, monospace" font-size="12">wg:2408   ███░░░ 52%  63ms</text>
+
+  <!-- Results Table -->
+  <rect x="232" y="306" width="908" height="214" rx="12" fill="#0c1322" stroke="#1e293b"/>
+  <rect x="233" y="307" width="906" height="32" rx="11" fill="#111a2e"/>
+  <text x="250" y="327" fill="#94a3b8" font-family="Consolas, monospace" font-size="11" font-weight="700">#   GRADE    MOS    CRYPTO    PING   P95    JITTER  LOSS   PORT       SERVER LOCATION                        ENDPOINT</text>
+
+  <!-- Row 1 Highlighted -->
+  <rect x="242" y="346" width="888" height="32" rx="7" fill="#0d2b22" stroke="#00e676" stroke-opacity="0.45"/>
+  <text x="250" y="366" fill="#00e676" font-family="Consolas, monospace" font-size="12" font-weight="700">1   S+ 96   4.42   ✓ VER     38ms   42ms   1.2ms   0%     wg:443     Germany - Frankfurt 🏆 ESPORTS +3p     185.•••.•••.42 ★</text>
+
+  <!-- Row 2 -->
+  <text x="250" y="402" fill="#38bdf8" font-family="Consolas, monospace" font-size="12">2   S+ 94   4.38   ✓ VER     41ms   46ms   1.5ms   0%     wg:51820   Netherlands - Amsterdam 🏆 ESPORTS     94.•••.•••.118 ★</text>
+  <line x1="244" y1="414" x2="1128" y2="414" stroke="#1e293b" stroke-opacity="0.6"/>
+
+  <!-- Row 3 -->
+  <text x="250" y="436" fill="#38bdf8" font-family="Consolas, monospace" font-size="12">3   A+ 87   4.21   ✓ VER     52ms   59ms   2.1ms   0%     wg:443     Finland - Helsinki 🎮 PLAYABLE +2p       65.•••.•••.204</text>
+  <line x1="244" y1="448" x2="1128" y2="448" stroke="#1e293b" stroke-opacity="0.6"/>
+
+  <!-- Row 4 -->
+  <text x="250" y="470" fill="#fbbf24" font-family="Consolas, monospace" font-size="12">4   A  79   3.95   ✓ VER     63ms   74ms   3.4ms   0%     wg:2408    WARP Clean IP (Anycast) 🎮 PLAYABLE      162.159.192.•••</text>
+  <line x1="244" y1="482" x2="1128" y2="482" stroke="#1e293b" stroke-opacity="0.6"/>
+
+  <!-- Row 5 Spoofed Caught -->
+  <text x="250" y="504" fill="#f43f5e" font-family="Consolas, monospace" font-size="12">5   FAKE    1.40   ✕ SPOOF   19ms    -      -       -     wg:80      DPI Fake Responder (Auto-Isolated)       203.•••.•••.9  ✕</text>
+</svg>
