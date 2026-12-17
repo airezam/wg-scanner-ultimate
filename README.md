@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="WG Scanner Ultimate v1.0 — Quantum Apex Rust Edition" width="100%" />
+<img src="assets/banner.svg" alt="WG Scanner Ultimate v1.3 — Quantum Apex Rust Edition" width="100%" />
 
 <br />
 
@@ -16,12 +16,12 @@
 [![Stars](https://img.shields.io/github/stars/airezam/wg-scanner-ultimate?style=for-the-badge&color=fbbf24&label=Stars)](https://github.com/airezam/wg-scanner-ultimate/stargazers)
 [![Rust](https://img.shields.io/badge/Core-100%25_Rust_%2B_Tokio-f97316?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Tauri v2](https://img.shields.io/badge/UI-Tauri_v2-38bdf8?style=for-the-badge&logo=tauri&logoColor=white)](https://v2.tauri.app/)
-[![Portable Size](https://img.shields.io/badge/Portable_EXE-6.77_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
+[![Portable Size](https://img.shields.io/badge/Portable_EXE-7.73_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 
 <br />
 
-[![Download Portable EXE](https://img.shields.io/badge/⬇️_DOWNLOAD_WGScannerUltimate__v1.1.exe_(6.77_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
+[![Download Portable EXE](https://img.shields.io/badge/⬇️_DOWNLOAD_WGScannerUltimate__v1.3.exe_(7.73_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe)
 &nbsp;
 [![Live Showcase Website](https://img.shields.io/badge/🌐_LIVE_INTERACTIVE_WEBSITE-d9ab5c?style=for-the-badge&logo=githubpages&logoColor=05060a)](https://airezam.github.io/wg-scanner-ultimate/)
 
@@ -40,7 +40,7 @@
 <div dir="rtl" align="right">
 
 > **🇮🇷 نسخه فارسی راهنما آماده است!** برای مطالعه کامل امکانات، راهنمای نصب، کلیدهای میانبر و جزئیات به زبان فارسی روی [**README.fa.md**](README.fa.md) کلیک کنید.  
-> **WG Scanner Ultimate** یک ابزار پرچمدار ۱۰۰٪ نوشته‌شده با **Rust + Tauri v2** (فقط `6.76 MB` پرتابل و بدون نیاز به نصب) برای اسکن رمزنگاری‌شده واقعی سرورهای **WireGuard / AmneziaWG / Cloudflare WARP**، تشخیص DPI و مدیریت مستقیم تانل با رابط کاربری **فارسی (RTL) و انگلیسی** است.
+> **WG Scanner Ultimate v1.3** یک ابزار پرچمدار ۱۰۰٪ نوشته‌شده با **Rust + Tauri v2** (فقط `7.73 MB` پرتابل و بدون نیاز به نصب) برای اسکن رمزنگاری‌شده واقعی سرورهای **WireGuard / AmneziaWG / Cloudflare WARP**، تشخیص DPI و مدیریت مستقیم تانل با رابط کاربری **فارسی (RTL) و انگلیسی** است.
 
 </div>
 
@@ -68,12 +68,12 @@ Built from scratch in **100% Pure Rust** with `tokio` async multi-socket network
 
 | Benchmark / Metric | Legacy Python + PySide6 | **WG Scanner Ultimate (Rust + Tauri v2)** |
 | :--- | :---: | :---: |
-| **Portable Single-File `.exe`** | `50.6 MB` | **`6.76 MB`** *(7.5× smaller!)* |
+| **Portable Single-File `.exe`** | `50.6 MB` | **`7.73 MB`** *(6.5× smaller!)* |
 | **Cold Startup Time** | ~2.5–4.0s *(PyInstaller unpack)* | **`< 0.3s`** *(instant native boot)* |
 | **Noise_IKpsk2 Cryptography** | Python wrapper | **Native `x25519-dalek` + `BLAKE2s` + `ChaCha20-Poly1305`** *(verified byte-for-byte vs OpenSSL)* |
 | **Async UDP Pacing Engine** | Python `asyncio` | **Multi-Socket `tokio` + Deadline Pacing** *(bypasses Windows 15.6ms sleep quantization)* |
 | **Zero-Clutter Guarantee** | `%APPDATA%` / `%TEMP%` | **Verified `0` files created beside `.exe`** *(DPAPI-encrypted secrets)* |
-| **UI & Language Support** | Qt Desktop | **5 Neon Themes • Full Persian RTL & English LTR • 60fps Adaptive Radar** |
+| **UI & Language Support** | Qt Desktop | **6 Themes (incl. Arctic Light + Lite Mode) • Full Persian RTL & English LTR • Mini Floating Widget** |
 
 ---
 
@@ -81,8 +81,8 @@ Built from scratch in **100% Pure Rust** with `tokio` async multi-socket network
 
 ```mermaid
 flowchart LR
-    UI["Cyber-SOC UI (Tauri v2)\n5 Themes • FA RTL / EN LTR\nRadar • World Map • Heatmap"]
-    IPC["60 Typed Tauri IPC Commands\nReal-Time Event Streams"]
+    UI["Cyber-SOC UI (Tauri v2)\n6 Themes + Lite Mode • Mini HUD\nRadar • World Map • ISP Matrix"]
+    IPC["80 Typed Tauri IPC Commands\nReal-Time Event Streams + CLI"]
     ENG["Pure-Rust Async Engine (Tokio)\n4x IPv4 + IPv6 UDP Sockets\nDeadline Pacing"]
     CRY["Noise_IKpsk2 & AmneziaWG 2.0\nX25519 • BLAKE2s • ChaCha20-Poly1305\nVerified / Cookie / Spoofed Forensics"]
     TUN["Direct Tunnel & Protection\n<100ms wg.exe Hot-Swap\nWindows Firewall Kill-Switch"]
@@ -137,14 +137,15 @@ flowchart LR
 <td width="50%" valign="top">
 
 ### 📦 Universal Importer & Exporter Studio
-- **Zero-Friction Importer**: Native Drag & Drop anywhere on the window for folders, `.zip` bundles, `.conf` files, `wireguard://` URIs, **Messy Persian Telegram Post Extractor**, Subscription URLs, CIDR ranges, **1-Click Cloudflare WARP Registration**, and **Account Key Auditor**.
+- **Zero-Friction Importer**: Native Drag & Drop for folders, `.zip` bundles, `.conf` files, **QR Code Screenshots (`.png/.jpg/.webp`)**, `wireguard://` & **AmneziaVPN `vpn://`** URIs, **Messy Persian Telegram Post Extractor**, **Subscription URL Manager**, CIDR ranges, **1-Click Cloudflare WARP Registration**, and **Account Key Auditor**.
 - **Every Modern Client Supported**:
-  - Standard WireGuard / AmneziaWG `.conf` & `wireguard://`
+  - Standard WireGuard / AmneziaWG `.conf` (with **Smart File Renamer**, **Dead Config Cleaner**, and **Clean IP Injector**)
+  - **AmneziaVPN (`vpn://`)**, **Hiddify Next JSON**, and **NekoBox / v2rayNG** (with instant QR codes!)
   - **Sing-box JSON** *(with Multi-Hop WG→WARP & WARP-in-WARP)*
   - **Clash Meta / Mihomo YAML** *(with WARP `reserved` + `dialer-proxy`)*
   - **Xray / v2rayN JSON**
   - **MikroTik RouterOS v7** *(REST/SSH Push + 1-Click Rollback + Netwatch Failover)* & **OpenWrt UCI**
-- **Share & Visual Studio**: LAN 60s Tokenized Wi-Fi Quick Share QR, Telegram Share Card PNG, Multi-QR Contact Sheet PNG, ISP Daily Report Card PNG, and Config Diff Viewer.
+- **Automation, Analytics & Power Tools**: **In-App SHA-256 Auto-Updater**, **One-Click Smart Connect**, **Real In-Tunnel Top-3 Speed Benchmark**, **Per-Server History Charts (`💎 Consistent` badge)**, **Side-by-Side ISP Comparison Matrix**, **Always-On-Top Mini Widget**, **Global Hotkey (`Ctrl+Alt+W`)**, **Windows Send-To & `.conf` Association**, **Tray Monitor + Windows Toasts**, **Scheduled Auto-Scan**, **Ready-to-Post Telegram Summary**, and **Headless CLI Mode (`--scan --export --json`)**.
 
 </td>
 </tr>
@@ -156,6 +157,7 @@ flowchart LR
 
 | Shortcut | Action |
 | :---: | :--- |
+| `Ctrl + Alt + W` | **Global Hotkey** — Smart Connect / Disconnect from anywhere in Windows |
 | `Ctrl + K` | Open **Command Palette** (instant access to every tool & theme) |
 | `Ctrl + Enter` | **Connect / Hot-Swap** selected server |
 | `Ctrl + Q` | Show **Mobile QR Code** for selected server |
@@ -170,14 +172,14 @@ flowchart LR
 
 Download the standalone portable Windows executable — **no installer, no Python, no external DLLs**:
 
-1. Download [**`WGScannerUltimate_v1.1.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe) (`6.77 MB`)
+1. Download [**`WGScannerUltimate_v1.3.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe) (`7.73 MB`)
 2. Verify cryptographic integrity in PowerShell:
    ```powershell
-   Get-FileHash .\WGScannerUltimate_v1.1.exe -Algorithm SHA256
+   Get-FileHash .\WGScannerUltimate_v1.3.exe -Algorithm SHA256
    ```
    Expected **SHA-256**:
    ```text
-   50A335503D0A0DD8561DCF697BB1611F4D2108BDA5B1A9DAC70DEC9DE9DE655E
+   1F822D7599A1296B1CF287E06691DD0B60BC43F1C878EC787BD8EF19E7FCAF6E
    ```
 
 <details>

@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub const APP_NAME: &str = "WG Scanner Ultimate";
-pub const APP_VERSION: &str = "1.1.0";
+pub const APP_VERSION: &str = "1.3.0";
 pub const CREATOR_NAME: &str = "Alireza Derakhshani";
 pub const CREATOR_ROLE: &str = "Creator & Lead Developer";
 pub const CREATOR_HANDLE: &str = "@airezvm";
@@ -153,6 +153,18 @@ impl Default for AwgParams {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubscriptionEntry {
+    pub name: String,
+    pub url: String,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IspProfile {
     pub ports: Vec<u16>,
     pub mtu_value: String,
@@ -227,6 +239,17 @@ pub struct AppSettings {
     pub server_tags: HashMap<String, Vec<String>>,
     pub server_notes: HashMap<String, String>,
     pub per_isp_profiles: HashMap<String, IspProfile>,
+    // v1.2 / v1.3 additions
+    pub smart_rename: bool,
+    pub lite_mode: bool,
+    pub onboarding_done: bool,
+    pub check_updates_on_start: bool,
+    pub subscriptions: Vec<SubscriptionEntry>,
+    pub auto_refresh_subs: bool,
+    pub tray_monitor_enabled: bool,
+    pub tray_monitor_interval_min: u64,
+    pub global_hotkey_enabled: bool,
+    pub scheduler_time_hhmm: String,
 }
 
 impl Default for AppSettings {
@@ -295,6 +318,16 @@ impl Default for AppSettings {
             server_tags: HashMap::new(),
             server_notes: HashMap::new(),
             per_isp_profiles: HashMap::new(),
+            smart_rename: true,
+            lite_mode: false,
+            onboarding_done: false,
+            check_updates_on_start: true,
+            subscriptions: Vec::new(),
+            auto_refresh_subs: false,
+            tray_monitor_enabled: false,
+            tray_monitor_interval_min: 10,
+            global_hotkey_enabled: true,
+            scheduler_time_hhmm: String::new(),
         }
     }
 }

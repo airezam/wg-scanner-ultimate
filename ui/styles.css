@@ -36,6 +36,18 @@
   --bg: #0d0609; --surface: #180b10; --card: rgba(34, 15, 22, 0.88); --card-alt: #2d131d;
   --border: #4d2030; --accent: #fb7185; --accent-rgb: 251, 113, 133; --accent-fg: #1d0409; --blue: #38bdf8;
 }
+[data-theme="Arctic Light"] {
+  --bg: #eef2f8; --surface: #ffffff; --card: rgba(255, 255, 255, 0.94); --card-alt: #e6edf7;
+  --border: #cbd5e1; --text: #0f172a; --muted: #475569;
+  --accent: #059669; --accent-rgb: 5, 150, 105; --accent-fg: #ffffff;
+  --blue: #0284c7; --yellow: #d97706; --orange: #ea580c; --red: #e11d48; --purple: #7c3aed;
+}
+body.lite-mode *, body.lite-mode *::before, body.lite-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+}
+body.lite-mode .radar-wrap { display: none !important; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 input, textarea, pre, code { user-select: text; }
@@ -379,3 +391,16 @@ tbody td.left { text-align: start; font-family: var(--font-ui); font-weight: 600
 .drop-icon { font-size: 46px; margin-bottom: 10px; }
 .drop-title { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
 .drop-sub { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* Auto-Updater Banner */
+.update-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.16), rgba(56, 189, 248, 0.12));
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
+  font-size: 12px;
+  font-weight: 600;
+}
+.update-banner.open { display: flex; }

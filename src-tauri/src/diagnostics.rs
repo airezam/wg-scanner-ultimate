@@ -1173,3 +1173,274 @@ pub async fn deep_verify_burst(default_priv: &str, row: &ScanRow, awg: &AwgConfi
         burst_loss: burst,
     }
 }
+
+/// #8 Per-Server History Series & Consistent Stable detection
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ServerHistoryPoint {
+    pub timestamp: String,
+    pub isp: String,
+    pub port: u16,
+    pub ping_ms: f64,
+    pub avg_ms: f64,
+    pub jitter_ms: f64,
+    pub loss_pct: f64,
+    pub grade: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ServerHistoryReport {
+    pub ip: String,
+    pub name: String,
+    pub points: Vec<ServerHistoryPoint>,
+    pub appearances: usize,
+    pub avg_ping_ms: f64,
+    pub avg_loss_pct: f64,
+    pub consistent_stable: bool,
+}
+
+pub fn compute_server_history(history: &[HistoryEntry], ip: &str, fallback_name: &str) -> ServerHistoryReport {
+    let mut points = Vec::new();
+    let mut latest_name = fallback_name.to_string();
+    // history is newest-first; iterate oldest-first for chronological chart
+    for h in history.iter().rev() {
+        if let Some(t) = h.top5.iter().find(|x| x.ip == ip) {
+            latest_name = t.name.clone();
+            points.push(ServerHistoryPoint {
+                timestamp: h.timestamp.clone(),
+                isp: h.isp.clone(),
+                port: t.port,
+                ping_ms: t.ping_ms,
+                avg_ms: t.avg_ms,
+                jitter_ms: t.jitter_ms,
+                loss_pct: t.loss_pct,
+                grade: t.grade.clone(),
+            });
+        }
+    }
+    let appearances = points.len();
+    let avg_ping = if appearances > 0 {
+        (points.iter().map(|p| p.ping_ms).sum::<f64>() / appearances as f64 * 10.0).round() / 10.0
+    } else {
+        0.0
+    };
+    let avg_loss = if appearances > 0 {
+        (points.iter().map(|p| p.loss_pct).sum::<f64>() / appearances as f64 * 10.0).round() / 10.0
+    } else {
+        0.0
+    };
+    let min_p = points.iter().map(|p| p.ping_ms).fold(f64::INFINITY, f64::min);
+    let max_p = points.iter().map(|p| p.ping_ms).fold(0.0f64, f64::max);
+    let consistent_stable = appearances >= 3 && avg_loss <= 10.0 && (max_p - min_p) <= 65.0;
+    ServerHistoryReport {
+        ip: ip.to_string(),
+        name: latest_name,
+        points,
+        appearances,
+        avg_ping_ms: avg_ping,
+        avg_loss_pct: avg_loss,
+        consistent_stable,
+    }
+}
+
+pub fn compute_consistent_ips(history: &[HistoryEntry]) -> Vec<String> {
+    let mut by_ip: HashMap<String, Vec<(f64, f64)>> = HashMap::new();
+    for h in history.iter().take(60) {
+        let mut seen_here = HashSet::new();
+        for t in &h.top5 {
+            if seen_here.insert(t.ip.clone()) {
+                by_ip.entry(t.ip.clone()).or_default().push((t.ping_ms, t.loss_pct));
+            }
+        }
+    }
+    by_ip
+        .into_iter()
+        .filter(|(_, v)| {
+            if v.len() < 3 {
+                return false;
+            }
+            let avg_loss = v.iter().map(|(_, l)| *l).sum::<f64>() / v.len() as f64;
+            let min_p = v.iter().map(|(p, _)| *p).fold(f64::INFINITY, f64::min);
+            let max_p = v.iter().map(|(p, _)| *p).fold(0.0f64, f64::max);
+            avg_loss <= 10.0 && (max_p - min_p) <= 65.0
+        })
+        .map(|(ip, _)| ip)
+        .collect()
+}
+
+/// #14 Side-by-Side ISP Comparison Matrix
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IspServerCell {
+    pub avg_ms: f64,
+    pub best_port: u16,
+    pub samples: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IspMatrixRow {
+    pub ip: String,
+    pub name: String,
+    pub country: String,
+    pub best_isp: String,
+    pub cells: HashMap<String, IspServerCell>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IspComparisonMatrix {
+    pub isps: Vec<String>,
+    pub rows: Vec<IspMatrixRow>,
+}
+
+pub fn compute_isp_comparison_matrix(history: &[HistoryEntry]) -> IspComparisonMatrix {
+    let mut isp_set = HashSet::new();
+    let mut srv_meta: HashMap<String, (String, String)> = HashMap::new();
+    // (ip -> (isp -> Vec<(ping_ms, port)>))
+    let mut grid: HashMap<String, HashMap<String, Vec<(f64, u16)>>> = HashMap::new();
+
+    for h in history.iter().take(120) {
+        if h.isp.trim().is_empty() {
+            continue;
+        }
+        isp_set.insert(h.isp.clone());
+        for t in &h.top5 {
+            srv_meta
+                .entry(t.ip.clone())
+                .or_insert_with(|| (t.name.clone(), t.country.clone()));
+            grid.entry(t.ip.clone())
+                .or_default()
+                .entry(h.isp.clone())
+                .or_default()
+                .push((t.ping_ms, t.port));
+        }
+    }
+
+    let mut isps: Vec<String> = isp_set.into_iter().collect();
+    isps.sort();
+
+    let mut rows: Vec<IspMatrixRow> = grid
+        .into_iter()
+        .map(|(ip, by_isp)| {
+            let (name, country) = srv_meta
+                .get(&ip)
+                .cloned()
+                .unwrap_or_else(|| (ip.clone(), "Unknown".into()));
+            let mut cells = HashMap::new();
+            let mut best_isp = String::new();
+            let mut best_ms = f64::INFINITY;
+            for (isp, vals) in by_isp {
+                let avg = (vals.iter().map(|(p, _)| *p).sum::<f64>() / vals.len() as f64 * 10.0).round() / 10.0;
+                let bp = vals
+                    .iter()
+                    .min_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal))
+                    .map(|(_, port)| *port)
+                    .unwrap_or(443);
+                if avg < best_ms {
+                    best_ms = avg;
+                    best_isp = isp.clone();
+                }
+                cells.insert(
+                    isp,
+                    IspServerCell {
+                        avg_ms: avg,
+                        best_port: bp,
+                        samples: vals.len(),
+                    },
+                );
+            }
+            IspMatrixRow {
+                ip,
+                name,
+                country,
+                best_isp,
+                cells,
+            }
+        })
+        .collect();
+
+    rows.sort_by(|a, b| {
+        b.cells
+            .len()
+            .cmp(&a.cells.len())
+            .then_with(|| a.name.cmp(&b.name))
+    });
+    rows.truncate(40);
+    IspComparisonMatrix { isps, rows }
+}
+
+/// #9 Real In-Tunnel Speed Benchmark result row
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TunnelBenchRow {
+    pub id: String,
+    pub name: String,
+    pub ip: String,
+    pub port: u16,
+    pub handshake_ok: bool,
+    pub dl_mbps: f64,
+    pub ul_mbps: f64,
+    pub colo: String,
+    pub exit_ip: String,
+    pub note: String,
+}
+
+pub fn rank_tunnel_benchmarks(mut rows: Vec<TunnelBenchRow>) -> Vec<TunnelBenchRow> {
+    rows.sort_by(|a, b| {
+        (!a.handshake_ok)
+            .cmp(&(!b.handshake_ok))
+            .then_with(|| b.dl_mbps.partial_cmp(&a.dl_mbps).unwrap_or(std::cmp::Ordering::Equal))
+            .then_with(|| b.ul_mbps.partial_cmp(&a.ul_mbps).unwrap_or(std::cmp::Ordering::Equal))
+    });
+    rows
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::storage::HistoryTopEntry;
+
+    #[test]
+    fn test_history_series_isp_matrix_and_tunnel_bench_rank() {
+        let make_h = |ts: &str, isp: &str, p1: f64, p2: f64| HistoryEntry {
+            timestamp: ts.into(),
+            hour: 12,
+            isp: isp.into(),
+            country_filter: String::new(),
+            awg_enabled: false,
+            elapsed_s: 2.0,
+            answered_combos: 2,
+            total_combos: 2,
+            reachable_locations: 2,
+            port_summary: HashMap::new(),
+            top5: vec![
+                HistoryTopEntry {
+                    score: 94.0, grade: "S+".into(), ping_ms: p1, avg_ms: p1, p95_ms: p1 + 3.0,
+                    jitter_ms: 1.5, loss_pct: 0.0, port: 443, name: "DE-1".into(), country: "Germany".into(), ip: "1.1.1.1".into(),
+                },
+                HistoryTopEntry {
+                    score: 80.0, grade: "A".into(), ping_ms: p2, avg_ms: p2, p95_ms: p2 + 10.0,
+                    jitter_ms: 4.0, loss_pct: 0.0, port: 51820, name: "NL-1".into(), country: "Netherlands".into(), ip: "2.2.2.2".into(),
+                },
+            ],
+        };
+        let hist = vec![
+            make_h("2026-12-17 12:00:00", "Irancell", 42.0, 75.0),
+            make_h("2026-12-17 11:00:00", "MCI", 58.0, 62.0),
+            make_h("2026-12-17 10:00:00", "Wi-Fi", 40.0, 80.0),
+        ];
+        let rep = compute_server_history(&hist, "1.1.1.1", "DE-1");
+        assert_eq!(rep.appearances, 3);
+        assert!(rep.consistent_stable);
+        assert!(compute_consistent_ips(&hist).contains(&"1.1.1.1".to_string()));
+
+        let mat = compute_isp_comparison_matrix(&hist);
+        assert_eq!(mat.isps.len(), 3);
+        let de_row = mat.rows.iter().find(|r| r.ip == "1.1.1.1").unwrap();
+        assert_eq!(de_row.best_isp, "Wi-Fi");
+
+        let ranked = rank_tunnel_benchmarks(vec![
+            TunnelBenchRow { id: "a".into(), name: "A".into(), ip: "1.1.1.1".into(), port: 443, handshake_ok: true, dl_mbps: 18.5, ul_mbps: 5.0, colo: "FRA".into(), exit_ip: "1.1.1.1".into(), note: "OK".into() },
+            TunnelBenchRow { id: "b".into(), name: "B".into(), ip: "2.2.2.2".into(), port: 443, handshake_ok: true, dl_mbps: 64.2, ul_mbps: 20.0, colo: "AMS".into(), exit_ip: "2.2.2.2".into(), note: "OK".into() },
+            TunnelBenchRow { id: "c".into(), name: "C".into(), ip: "3.3.3.3".into(), port: 443, handshake_ok: false, dl_mbps: 0.0, ul_mbps: 0.0, colo: "-".into(), exit_ip: "-".into(), note: "FAIL".into() },
+        ]);
+        assert_eq!(ranked[0].id, "b");
+        assert_eq!(ranked[2].id, "c");
+    }
+}

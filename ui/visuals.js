@@ -25,9 +25,10 @@ const CyberRadar = {
   lastFrame: 0,
   init() {
     const loop = ts => {
+      const lite = document.body.classList.contains("lite-mode");
       const rc = document.getElementById("radarCanvas");
       const page = rc ? rc.closest(".page") : null;
-      const visible = !document.hidden && (!page || page.classList.contains("active"));
+      const visible = !lite && !document.hidden && (!page || page.classList.contains("active"));
       if (visible) {
         const minDelta = this.scanning ? 16 : 48;
         if (ts - this.lastFrame >= minDelta) {

@@ -1,4 +1,4 @@
-/* WG Scanner Ultimate v1.0 — Rust Quantum Apex Frontend Controller */
+/* WG Scanner Ultimate v1.3 — Rust Quantum Apex Frontend Controller */
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 const { getCurrentWindow } = window.__TAURI__.window;
@@ -11,10 +11,11 @@ const I18N = {
     nav_6: "⚙  Settings & Vault", lbl_profile: "Profile:", lbl_isp: "ISP:",
     btn_auto_isp: "Auto", btn_wizard: "⚡ Auto-ISP", btn_folder: "Folder", btn_paste: "Paste / URL",
     btn_favs: "3s Favs", btn_pause: "⏸ Pause", btn_resume: "▶ Resume", btn_start: "▶ Start Scan",
+    btn_smart_conn: "⚡ Smart",
     btn_stop: "■ Stop Scan", btn_ks_off: "Kill-Switch: OFF", btn_ks_on: "Kill-Switch: ARMED",
     btn_console: "Terminal", btn_next: "Next", btn_disc: "Disconnect", btn_connect: "Connect / Hot-Swap",
     kpi_ping: "BEST PING", kpi_grade: "TOP SERVER", kpi_ports: "WORKING PORTS", kpi_locs: "REACHABLE LOCATIONS",
-    drop_title: "DROP FILES TO INSTANTLY SCAN", drop_sub: "Drop 1 or multiple .conf files, .zip packs, or folders — auto-loads & scans immediately!"
+    drop_title: "DROP FILES TO INSTANTLY SCAN", drop_sub: "Drop 1 or multiple .conf files, .zip packs, folders, or QR screenshots (.png/.jpg) — auto-loads & scans!"
   },
   FA: {
     nav_0: "◎  اسکنر و رادار زنده", nav_1: "⚡  تحلیل DPI و عیب‌یابی", nav_2: "🎮  گیمینگ و DNS تحریم‌شکن",
@@ -22,10 +23,11 @@ const I18N = {
     nav_6: "⚙  تنظیمات و پشتیبان امن", lbl_profile: "پروفایل:", lbl_isp: "اپراتور:",
     btn_auto_isp: "تشخیص", btn_wizard: "⚡ بهینه‌سازی ISP", btn_folder: "پوشه", btn_paste: "چسباندن / لینک",
     btn_favs: "۳ث محبوب‌ها", btn_pause: "⏸ مکث", btn_resume: "▶ ادامه", btn_start: "▶ شروع اسکن",
+    btn_smart_conn: "⚡ اتصال هوشمند",
     btn_stop: "■ توقف اسکن", btn_ks_off: "کیل‌سوییچ: خاموش", btn_ks_on: "کیل‌سوییچ: فعال",
     btn_console: "ترمینال", btn_next: "سرور بعدی", btn_disc: "قطع اتصال", btn_connect: "اتصال / سوییچ آنی",
     kpi_ping: "بهترین پینگ", kpi_grade: "برترین سرور", kpi_ports: "پورت‌های باز", kpi_locs: "لوکیشن‌های فعال",
-    drop_title: "فایل‌ها را اینجا رها کنید تا بلافاصله اسکن شوند", drop_sub: "پشتیبانی از یک یا چند فایل .conf، بسته .zip یا پوشه — بارگذاری و اسکن خودکار!"
+    drop_title: "فایل‌ها را اینجا رها کنید تا بلافاصله اسکن شوند", drop_sub: "پشتیبانی از یک یا چند فایل .conf، بسته .zip، پوشه یا اسکرین‌شات QR (.png/.jpg) — بارگذاری و اسکن خودکار!"
   }
 };
 
@@ -107,7 +109,11 @@ const S = {
   tableFontPx: 12,
   clipTimer: null,
   duelTimer: null,
-  soakTimer: null
+  soakTimer: null,
+  consistentIps: new Set(),
+  lastTrayCheckMs: Date.now(),
+  lastSchedRunMs: Date.now(),
+  lastSchedDayKey: ""
 };
 
 const $ = id => document.getElementById(id);
@@ -272,11 +278,23 @@ function populateSettingsUI(cfg) {
   $("chkSafeMode").checked = cfg.safe_mode_enabled !== false;
   $("chkAutoClearClip").checked = cfg.auto_clear_clipboard !== false;
   $("chkCompactRows").checked = !!cfg.compact_rows;
+  $("chkSmartRename").checked = cfg.smart_rename !== false;
+  $("chkLiteMode").checked = !!cfg.lite_mode;
+  $("chkAutoUpdate").checked = cfg.check_updates_on_start !== false;
+  $("chkAutoRefreshSubs").checked = !!cfg.auto_refresh_subs;
   $("chkStartup").checked = !!cfg.run_at_startup;
+  $("chkGlobalHotkey").checked = cfg.global_hotkey_enabled !== false;
+  $("chkTrayMonitor").checked = !!cfg.tray_monitor_enabled;
+  $("set_tray_monitor_min").value = cfg.tray_monitor_interval_min || 10;
+  $("chkScheduler").checked = !!cfg.scheduler_enabled;
+  $("set_scheduler_min").value = cfg.scheduler_interval_min || 120;
+  $("edSchedTime").value = cfg.scheduler_time_hhmm || "";
   $("edSafeProcs").value = cfg.safe_processes || "";
 
   applyPrivacyVisuals();
   applyCompactRows();
+  applyLiteMode();
+  renderSubscriptionsList();
   refreshAwgStealth();
 }
 
@@ -330,7 +348,17 @@ function collectSettings() {
   s.safe_mode_enabled = $("chkSafeMode").checked;
   s.auto_clear_clipboard = $("chkAutoClearClip").checked;
   s.compact_rows = $("chkCompactRows").checked;
+  s.smart_rename = $("chkSmartRename").checked;
+  s.lite_mode = $("chkLiteMode").checked;
+  s.check_updates_on_start = $("chkAutoUpdate").checked;
+  s.auto_refresh_subs = $("chkAutoRefreshSubs").checked;
   s.run_at_startup = $("chkStartup").checked;
+  s.global_hotkey_enabled = $("chkGlobalHotkey").checked;
+  s.tray_monitor_enabled = $("chkTrayMonitor").checked;
+  s.tray_monitor_interval_min = Math.max(2, parseInt($("set_tray_monitor_min").value, 10) || 10);
+  s.scheduler_enabled = $("chkScheduler").checked;
+  s.scheduler_interval_min = Math.max(10, parseInt($("set_scheduler_min").value, 10) || 120);
+  s.scheduler_time_hhmm = $("edSchedTime").value.trim();
   s.safe_processes = $("edSafeProcs").value.trim();
 
   // Save Per-ISP profile
@@ -361,6 +389,227 @@ function applyPrivacyVisuals() {
 
 function applyCompactRows() {
   document.documentElement.style.setProperty("--row-pad", $("chkCompactRows").checked ? "3px" : "6px");
+}
+
+function applyLiteMode() {
+  document.body.classList.toggle("lite-mode", $("chkLiteMode").checked);
+}
+
+function renderSubscriptionsList() {
+  const box = $("subList");
+  if (!box) return;
+  const subs = S.settings?.subscriptions || [];
+  box.innerHTML = "";
+  if (!subs.length) {
+    box.innerHTML = `<div class="c-mut" style="font-size:11.5px;">No saved subscriptions yet. Add a URL above to auto-sync WireGuard servers!</div>`;
+    return;
+  }
+  subs.forEach((sub, idx) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.style.cssText = "padding:4px 7px; border-radius:6px; background:var(--surface); border:1px solid var(--border);";
+    row.innerHTML = `
+      <input type="checkbox" ${sub.enabled ? "checked" : ""} data-sub-tog="${idx}" />
+      <strong style="min-width:110px;">${escHtml(sub.name || "Sub #" + (idx + 1))}</strong>
+      <span class="mono c-mut" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(sub.url)}</span>
+      <button class="btn danger sm" data-sub-del="${idx}">✕</button>
+    `;
+    row.querySelector(`[data-sub-tog="${idx}"]`).onchange = ev => {
+      S.settings.subscriptions[idx].enabled = ev.target.checked;
+      saveSettingsNow(true);
+    };
+    row.querySelector(`[data-sub-del="${idx}"]`).onclick = () => {
+      S.settings.subscriptions.splice(idx, 1);
+      renderSubscriptionsList();
+      saveSettingsNow(true);
+    };
+    box.appendChild(row);
+  });
+}
+
+async function runSmartConnect() {
+  if (S.isScanning) return toast("Wait for current scan to finish.", "warn");
+  const isFa = S.settings?.language === "FA";
+  toast(isFa ? "⚡ اتصال هوشمند: اسکن و انتخاب بهترین سرور..." : "⚡ Smart Connect: Scanning for best Verified server...", "info");
+  await runScan("full");
+  const qgMax = parseFloat($("set_quality_guard_max_ms").value) || 260;
+  const best = (S.displayedRows || []).find(r => !r.blacklisted && r.crypto_status === "VERIFIED" && r.ping_ms <= qgMax)
+    || (S.displayedRows || []).find(r => !r.blacklisted && r.crypto_status !== "SPOOFED");
+  if (!best) {
+    toast(isFa ? "سرور تاییدشده‌ای برای اتصال هوشمند پیدا نشد." : "No verified server found for Smart Connect.", "error");
+    return;
+  }
+  $("chkWatchdog").checked = true;
+  await saveSettingsNow(true);
+  await connectRow(best);
+}
+
+function openConfigCleanerModal() {
+  if (!S.displayedRows.length) return toast("Run a scan first.", "warn");
+  const aliveIps = [...new Set(S.displayedRows.filter(r => !r.blacklisted && r.crypto_status !== "SPOOFED").map(r => r.ip))];
+  const curSrc = (S.settings.profiles || {})[S.settings.active_profile] || "";
+  openModal(`
+    <div class="sec-title">🧹 DEAD CONFIG CLEANER &amp; ALIVE-ONLY EXPORT</div>
+    <p class="c-mut" style="font-size:12.5px; line-height:1.6;">
+      Detected <strong style="color:var(--accent);">${aliveIps.length}</strong> unique alive server IP(s) from the latest scan.<br/>
+      Export a clean ZIP containing ONLY working configs (with Smart Rename if enabled), or move dead <code>.conf</code> files from your source folder into a <code>Dead/</code> subfolder.
+    </p>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn primary" id="btnModCleanZip">📦 Export Alive-Only Clean ZIP</button>
+      <button class="btn danger" id="btnModMoveDead">🗂 Move Dead .conf → Dead/ Folder</button>
+      <div class="spacer"></div>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+  `);
+  $("btnModCleanZip").onclick = async () => {
+    try {
+      const msg = await invoke("cmd_export_clean_alive", { rows: S.displayedRows, settings: collectSettings() });
+      toast(msg, "accent"); closeModal();
+    } catch (e) { if (String(e) !== "Cancelled") toast(String(e), "error"); }
+  };
+  $("btnModMoveDead").onclick = async () => {
+    if (!confirm(`Move all non-responding .conf files in:\n${curSrc}\ninto a 'Dead/' subfolder?`)) return;
+    try {
+      const msg = await invoke("cmd_move_dead_configs", { folderPath: curSrc, aliveIps });
+      toast(msg, "accent"); logConsole("CLEANER", msg); closeModal();
+    } catch (e) { toast(String(e), "warn"); }
+  };
+}
+
+function openCleanIpInjectorModal() {
+  const best = getSelectedRow();
+  const defIp = best ? best.ip : "162.159.192.1";
+  const defPort = best ? best.port : 2408;
+  openModal(`
+    <div class="sec-title">💉 CLEAN IP INJECTOR (WARP / MULTI-CONFIG ENDPOINT REWRITER)</div>
+    <p class="c-mut" style="font-size:12px;">Replaces <code>Endpoint =</code> across ALL loaded configs with your chosen Clean IP &amp; Port and exports a ready-to-use ZIP pack.</p>
+    <div class="row">
+      <span class="c-mut">Clean IP:</span><input type="text" id="edInjIp" class="mono" style="flex:1;" value="${escHtml(defIp)}" />
+      <span class="c-mut">Port:</span><input type="number" id="edInjPort" class="mono" style="width:90px;" value="${defPort}" />
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnDoInject">💉 Inject &amp; Save ZIP</button>
+      <div class="spacer"></div>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+  `);
+  $("btnDoInject").onclick = async () => {
+    const ip = $("edInjIp").value.trim();
+    const port = parseInt($("edInjPort").value, 10) || 2408;
+    try {
+      const msg = await invoke("cmd_inject_clean_ip", { cleanIp: ip, cleanPort: port, settings: collectSettings() });
+      toast(msg, "accent"); closeModal();
+    } catch (e) { if (String(e) !== "Cancelled") toast(String(e), "error"); }
+  };
+}
+
+function openOnboardingModal() {
+  const isFa = S.settings?.language === "FA";
+  openModal(isFa ? `
+    <div dir="rtl" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="sec-title">✨ خوش آمدید به WG Scanner Ultimate (نسخه Rust)</div>
+      <div style="font-size:13px; line-height:1.7;">
+        <strong>۱. بارگذاری فوق‌سریع کانفیگ‌ها:</strong> کافیست یک یا چند فایل <code>.conf</code>، بسته <code>.zip</code> یا پوشه را روی پنجره بکشید و رها کنید — اسکن بلافاصله شروع می‌شود! یا از دکمه <strong>Paste / URL</strong> برای پست‌های تلگرام استفاده کنید.<br/>
+        <strong>۲. انتخاب پکیج پورت‌ها و اسکن دقیق:</strong> از منوی <strong>Port Packs</strong> (شامل ۱۶ پورت جامع، ۳۶ پورت Discovery و ۵۴ پورت رسمی WARP) استفاده کنید؛ موتور <code>Noise_IKpsk2</code> سرورهای واقعی (✓ VER) را از پاسخ‌های فیک DPI جدا می‌کند.<br/>
+        <strong>۳. اتصال هوشمند و اشتراک‌گذاری:</strong> با دکمه <strong>⚡ اتصال هوشمند</strong> به بهترین سرور وصل شوید، یا با <strong>TG Post / Clean ZIP / QR</strong> خروجی تمیز بگیرید.<br/>
+        <span class="c-mut" style="font-size:11.5px;">💡 نکته ویندوز: اگر بار اول پنجره Unknown Publisher آمد، تیک Always ask را بردارید و Run بزنید. برای سوییچ آنی Hot-Swap و Kill-Switch دکمه <strong>Elevate Admin</strong> را بزنید.</span>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnOnbDone">بزن بریم! 🚀</button>
+        <div class="spacer"></div>
+        <button class="btn sm" id="btnOnbLang">Switch to English</button>
+      </div>
+    </div>
+  ` : `
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="sec-title">✨ Welcome to WG Scanner Ultimate (Quantum Apex Rust)</div>
+      <div style="font-size:13px; line-height:1.65;">
+        <strong>1. Instant Multi-File Drop:</strong> Drag &amp; drop 1 or multiple <code>.conf</code> files, <code>.zip</code> packs, or folders anywhere on the window to auto-load and start scanning immediately — or click <strong>Paste / URL</strong> for Telegram posts.<br/>
+        <strong>2. Complete Port Packs &amp; Anti-Spoof Scan:</strong> Choose from 8 Port Packs (16 Universal, 36 Discovery, 54 WARP, 64 Matrix). Genuine <code>Noise_IKpsk2</code> verification separates real servers (✓ VER) from fake DPI traps.<br/>
+        <strong>3. Smart Connect &amp; Clean Exports:</strong> Click <strong>⚡ Smart</strong> to scan + auto-connect + arm Watchdog, or export clean alive ZIPs, Telegram summaries, Sing-box/Mihomo/MikroTik configs, and QR cards.<br/>
+        <span class="c-mut" style="font-size:11.5px;">💡 Tip: Click <strong>Elevate Admin</strong> for &lt;100ms Live Hot-Swap &amp; Firewall Kill-Switch. Press <code>Ctrl+K</code> anytime for Command Palette.</span>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="btnOnbDone">Let's Go! 🚀</button>
+        <div class="spacer"></div>
+        <button class="btn sm" id="btnOnbLang">تغییر به فارسی 🇮🇷</button>
+      </div>
+    </div>
+  `);
+  $("btnOnbDone").onclick = () => {
+    S.settings.onboarding_done = true;
+    saveSettingsNow(true);
+    closeModal();
+  };
+  $("btnOnbLang").onclick = () => {
+    applyLanguage(S.settings.language === "FA" ? "EN" : "FA");
+    saveSettingsNow(true);
+    openOnboardingModal();
+  };
+}
+
+let PENDING_UPDATE = null;
+async function checkUpdates(silent = true) {
+  try {
+    const info = await invoke("cmd_check_update");
+    if (info.has_update) {
+      PENDING_UPDATE = info;
+      const isFa = S.settings?.language === "FA";
+      $("lblUpdateText").textContent = isFa
+        ? `✨ نسخه جدید v${info.latest_version} آماده دانلود است! (نسخه فعلی: v${info.current_version} — با تایید خودکار SHA-256)`
+        : `✨ Update v${info.latest_version} available! (Current: v${info.current_version} — Verified with SHA-256)`;
+      $("updateBanner").classList.add("open");
+    } else if (!silent) {
+      toast(`You are on the latest version (v${info.current_version})!`, "accent");
+    }
+  } catch (e) {
+    if (!silent) toast(String(e), "warn");
+  }
+}
+
+async function handleIncomingPaths(paths) {
+  if (!paths || !paths.length) return;
+  try {
+    const res = await invoke("cmd_load_sources", { paths });
+    if (res.servers && res.servers.length) {
+      if (paths.length === 1) {
+        S.settings.profiles[S.settings.active_profile] = paths[0];
+      }
+      const cf = $("edCountry").value.trim().toLowerCase();
+      if (cf) {
+        const terms = cf.split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
+        const anyMatch = res.servers.some(s => {
+          const hay = `${s.name} ${s.location} ${s.country} ${s.ip}`.toLowerCase();
+          return terms.some(t => hay.includes(t));
+        });
+        if (!anyMatch) $("edCountry").value = "";
+      }
+      $("lblSource").textContent = `| ${res.description}`;
+      $("lblSource").style.color = "var(--accent)";
+      await saveSettingsNow(true);
+      switchPage(0);
+      const isFa = S.settings?.language === "FA";
+      toast(
+        isFa
+          ? `⚡ ${res.servers.length} سرور از ${paths.length} فایل بارگذاری شد — شروع اسکن خودکار...`
+          : `⚡ Loaded ${res.servers.length} server(s) from ${paths.length} item(s) — Starting scan...`,
+        "accent"
+      );
+      logConsole("DROP", `Auto-scanning ${res.description} (${paths.length} item(s))`);
+      if (S.isScanning) {
+        await invoke("cmd_stop_scan");
+        await new Promise(r => setTimeout(r, 450));
+      }
+      if (!S.isScanning) runScan("full");
+    } else {
+      toast(
+        S.settings?.language === "FA"
+          ? "هیچ فایل WireGuard معتبر (.conf یا .zip) پیدا نشد."
+          : "No valid WireGuard .conf / .zip found in item(s).",
+        "warn"
+      );
+    }
+  } catch (e) { toast(String(e), "error"); }
 }
 
 async function refreshAwgStealth() {
@@ -561,6 +810,7 @@ function renderResultsTable() {
     const note = notes[r.ip] ? ` 📝 ${escHtml(notes[r.ip])}` : "";
     const extraP = r.extra_open_ports > 0 ? ` +${r.extra_open_ports}p` : "";
     const badge = r.gaming_badge ? ` ${escHtml(r.gaming_badge)}` : "";
+    const consBadge = S.consistentIps.has(r.ip) ? " 💎" : "";
     const pinS = `${r.trust_pct ? r.trust_pct + "%" : ""} ${r.favorite ? "★" : r.blacklisted ? "✕" : ""}`.trim();
     const safeName = escHtml(r.name);
     const safeIp = escHtml(privMode ? maskIp(r.ip) : r.ip);
@@ -572,7 +822,7 @@ function renderResultsTable() {
       <td>${Math.round(r.ping_ms)}</td><td>${Math.round(r.avg_ms)}</td><td>${r.tested ? Math.round(r.p95_ms) : "-"}</td>
       <td>${r.tested ? r.jitter_ms.toFixed(1) : "-"}</td><td>${r.tested ? Math.round(r.loss_pct) + "%" : "-"}</td>
       <td>${r.tested ? r.burst_loss : "-"}</td><td>wg:${r.port}</td>
-      <td class="left" title="${safeName}">${safeName}${badge}${extraP}${note}</td>
+      <td class="left" title="${safeName}">${safeName}${consBadge}${badge}${extraP}${note}</td>
       <td>${safeIp}</td><td>${pinS}</td>`;
     tr.onclick = ev => {
       if (!ev.ctrlKey) S.selectedIds.clear();
@@ -899,6 +1149,9 @@ function openUniversalConverterModal(initText = "") {
       <select id="cvtFmt" style="flex:1;">
         <option value="conf">WireGuard / AmneziaWG (.conf)</option>
         <option value="uri">wireguard:// URI</option>
+        <option value="amnezia">AmneziaVPN (vpn://)</option>
+        <option value="hiddify">Hiddify Next JSON</option>
+        <option value="nekobox">NekoBox / v2rayNG</option>
         <option value="singbox">Sing-box JSON</option>
         <option value="mihomo">Clash / Mihomo YAML</option>
         <option value="xray">Xray / v2rayN JSON</option>
@@ -951,8 +1204,16 @@ function openCommandPalette() {
     ["Toggle Privacy Mode (Ctrl+P)", "Privacy", togglePrivacyMode],
     ["Emergency Panic Disconnect (Shift+Esc)", "Security", panicDisconnect],
     ["Switch Persian (FA) / English (EN)", "UI", () => { applyLanguage(S.settings.language === "FA" ? "EN" : "FA"); saveSettingsNow(true); }],
+    ["⚡ Smart Connect (Scan + Auto-Connect)", "Scanner", runSmartConnect],
+    ["🚀 Real In-Tunnel Speed Benchmark (Top 3)", "Scanner", runTunnelBenchmarkTop3],
+    ["📈 Per-Server Historical Ping Chart", "History", () => openServerHistoryModal(getSelectedRow())],
+    ["📌 Toggle Always-On-Top Mini Widget", "UI", () => invoke("cmd_toggle_mini_widget").catch(e => toast(String(e), "error"))],
+    ["🧹 Dead Config Cleaner / Alive ZIP", "Tools", openConfigCleanerModal],
+    ["💉 Clean IP Injector", "Tools", openCleanIpInjectorModal],
+    ["↻ Check for GitHub Updates", "App", () => checkUpdates(false)],
+    ["? Open Quick Start Guide (FA / EN)", "Help", openOnboardingModal],
     ["Developer Profile (Alireza Derakhshani)", "Creator", openDeveloperProfileModal],
-    ...["Cyber Matrix", "Ocean Neon", "Amethyst Pulse", "Solar Amber", "Crimson Ops"].map(t => [`Theme: ${t}`, "Appearance", () => { applyTheme(t); saveSettingsNow(true); }])
+    ...["Cyber Matrix", "Ocean Neon", "Amethyst Pulse", "Solar Amber", "Crimson Ops", "Arctic Light"].map(t => [`Theme: ${t}`, "Appearance", () => { applyTheme(t); saveSettingsNow(true); }])
   ];
   openModal(`
     <div class="sec-title">COMMAND PALETTE (Ctrl+K)</div>
@@ -986,6 +1247,8 @@ function showContextMenu(x, y, row) {
     null,
     ["Live Parallel Duel Chart", () => openLiveDuelModal([row])],
     ["30s Continuous Soak Test", () => openSoakModal(row)],
+    ["📈 Per-Server History Chart", () => openServerHistoryModal(row)],
+    ["🚀 Benchmark Top 3 Tunnels (Admin)", runTunnelBenchmarkTop3],
     ["Single-Server 64-Port Matrix", () => runScan("matrix32", { target_row: row })],
     ["Hunt Neighbor /24 IPs", () => runScan("neighbor24", { target_row: row })],
     ["Visual Route Hop Bottleneck Chart", () => openVisualTraceroute(row)],
@@ -1048,6 +1311,92 @@ async function pushMikrotik(row) {
   catch (e) { toast(String(e), "error"); }
 }
 
+async function openServerHistoryModal(row) {
+  if (!row) return toast("Select a server first.", "warn");
+  try {
+    const rep = await invoke("cmd_get_server_history", { ip: row.ip, name: row.name });
+    const badge = rep.consistent_stable
+      ? `<span style="padding:2px 8px; border-radius:99px; background:var(--accent); color:#02120b; font-weight:800; font-size:11px;">💎 CONSISTENTLY STABLE</span>`
+      : `<span class="c-mut" style="font-size:11px;">Need 3+ low-loss scans for 💎 badge</span>`;
+    openModal(`
+      <div class="row">
+        <div class="sec-title" style="margin:0;">📈 SERVER HISTORY — ${escHtml(rep.name)} (${escHtml(rep.ip)})</div>
+        <div class="spacer"></div>
+        ${badge}
+      </div>
+      <div class="mono c-mut" style="font-size:12px;">Appearances in Top 5: <b>${rep.appearances}</b> &nbsp;|&nbsp; Avg Ping: <b>${rep.avg_ping_ms} ms</b> &nbsp;|&nbsp; Avg Loss: <b>${rep.avg_loss_pct}%</b></div>
+      <canvas id="srvHistCanvas" width="740" height="230" style="width:100%; border-radius:8px; background:var(--bg); border:1px solid var(--border);"></canvas>
+      <pre class="out-box" style="max-height:130px;">${rep.points.length
+        ? escHtml(rep.points.map(p => `${p.timestamp} | ${p.isp.padEnd(14)} | wg:${String(p.port).padEnd(5)} | ${Math.round(p.ping_ms)}ms (avg ${Math.round(p.avg_ms)}ms) | Loss ${p.loss_pct}% | ${p.grade}`).join("\n"))
+        : "No historical Top-5 entries recorded for this IP yet. Run more scans over time to track stability trends!"}</pre>
+      <div class="row"><div class="spacer"></div><button class="btn primary" onclick="closeModal()">Close</button></div>
+    `);
+    const c = $("srvHistCanvas");
+    if (c && rep.points.length) {
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+      ctx.fillStyle = cssVar("--bg"); ctx.fillRect(0, 0, w, h);
+      const maxMs = Math.max(100, ...rep.points.map(p => p.ping_ms)) * 1.18;
+      ctx.strokeStyle = cssVar("--border"); ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = 22 + (g / 4) * (h - 48);
+        ctx.beginPath(); ctx.moveTo(46, y); ctx.lineTo(w - 18, y); ctx.stroke();
+        ctx.fillStyle = cssVar("--muted"); ctx.font = "11px Consolas, monospace";
+        ctx.fillText(`${Math.round(maxMs * (1 - g / 4))}ms`, 6, y + 4);
+      }
+      ctx.strokeStyle = cssVar("--accent"); ctx.lineWidth = 2.5; ctx.beginPath();
+      rep.points.forEach((p, idx) => {
+        const x = rep.points.length === 1 ? w / 2 : 54 + (idx / (rep.points.length - 1)) * (w - 80);
+        const y = h - 26 - (p.ping_ms / maxMs) * (h - 48);
+        idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      rep.points.forEach((p, idx) => {
+        const x = rep.points.length === 1 ? w / 2 : 54 + (idx / (rep.points.length - 1)) * (w - 80);
+        const y = h - 26 - (p.ping_ms / maxMs) * (h - 48);
+        ctx.fillStyle = p.loss_pct > 10 ? cssVar("--red") : cssVar("--blue");
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+  } catch (e) { toast(String(e), "error"); }
+}
+
+async function runTunnelBenchmarkTop3() {
+  if (!S.displayedRows.length) return toast("Run a scan first.", "warn");
+  const top3 = S.displayedRows.filter(r => !r.blacklisted && r.crypto_status !== "SPOOFED").slice(0, 3);
+  if (!top3.length) return toast("No valid servers to benchmark.", "warn");
+  openModal(`
+    <div class="sec-title">🚀 REAL IN-TUNNEL SPEED BENCHMARK (TOP ${top3.length} SERVERS)</div>
+    <div class="mono c-mut" id="bench3Status" style="font-size:12px;">Connecting each server via WireGuard tunnel &amp; measuring live Download / Upload Mbps...</div>
+    <pre class="out-box" id="bench3Out" style="min-height:150px;">Starting sequential tunnel benchmark (requires Administrator + WireGuard installed)...</pre>
+    <div class="row">
+      <button class="btn primary" id="btnBench3Connect" disabled>⚡ Connect #1 Fastest</button>
+      <div class="spacer"></div>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+  `);
+  try {
+    const res = await invoke("cmd_benchmark_top3_tunnels", { rows: top3, settings: collectSettings() });
+    if ($("bench3Status")) $("bench3Status").textContent = `Benchmark complete — ranked by real in-tunnel throughput!`;
+    if ($("bench3Out")) {
+      $("bench3Out").textContent = "RANK | SERVER                     | PORT   | DL Mbps | UL Mbps | COLO | STATUS\n"
+        + "-----+----------------------------+--------+---------+---------+------+-----------------\n"
+        + res.map((r, i) => `#${i + 1}   | ${r.name.slice(0, 26).padEnd(26)} | ${String(r.port).padEnd(6)} | ${String(r.dl_mbps.toFixed(1)).padStart(7)} | ${String(r.ul_mbps.toFixed(1)).padStart(7)} | ${r.colo.padEnd(4)} | ${r.note}`).join("\n");
+    }
+    const winner = res.find(r => r.handshake_ok && r.dl_mbps > 0);
+    if (winner && $("btnBench3Connect")) {
+      const winRow = top3.find(x => x.id === winner.id);
+      if (winRow) {
+        $("btnBench3Connect").disabled = false;
+        $("btnBench3Connect").onclick = () => { closeModal(); connectRow(winRow); };
+      }
+    }
+  } catch (e) {
+    if ($("bench3Status")) $("bench3Status").textContent = "Benchmark blocked / failed:";
+    if ($("bench3Out")) $("bench3Out").textContent = String(e);
+  }
+}
+
 async function refreshHistoryUI() {
   const [hist, adv] = await invoke("cmd_get_history");
   S.history = hist;
@@ -1061,6 +1410,36 @@ async function refreshHistoryUI() {
     tr.innerHTML = `<td>${escHtml(h.timestamp)}</td><td>${escHtml(h.isp)}</td><td>${h.elapsed_s}s</td><td>${h.answered_combos}/${h.total_combos}</td><td>${h.reachable_locations}</td><td class="left">${escHtml(bs)}</td>`;
     tb.appendChild(tr);
   });
+  try {
+    const cips = await invoke("cmd_get_consistent_ips");
+    S.consistentIps = new Set(cips || []);
+    if (S.lastScan?.rows) renderResultsTable();
+  } catch {}
+  try {
+    const mat = await invoke("cmd_get_isp_matrix");
+    const th = $("theadIspMat"), tbody = $("tbodyIspMat");
+    if (th && tbody) {
+      if (!mat.isps?.length || !mat.rows?.length) {
+        th.innerHTML = `<tr><th>Server</th><th>Best ISP</th></tr>`;
+        tbody.innerHTML = `<tr><td colspan="2" class="c-mut">Run scans on 2+ ISPs to compare servers side-by-side.</td></tr>`;
+      } else {
+        const isps = mat.isps.slice(0, 6);
+        th.innerHTML = `<tr><th class="left">Server</th><th>Best ISP</th>${isps.map(i => `<th>${escHtml(i)}</th>`).join("")}</tr>`;
+        tbody.innerHTML = "";
+        mat.rows.slice(0, 25).forEach(r => {
+          const tr = document.createElement("tr");
+          const tds = isps.map(isp => {
+            const c = r.cells?.[isp];
+            if (!c) return `<td class="c-mut">—</td>`;
+            const isBest = isp === r.best_isp;
+            return `<td class="${isBest ? "c-acc" : ""}">${Math.round(c.avg_ms)}ms <span class="c-mut">:${c.best_port}</span></td>`;
+          }).join("");
+          tr.innerHTML = `<td class="left">${escHtml(r.name)}</td><td class="c-acc"><b>${escHtml(r.best_isp)}</b></td>${tds}`;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+  } catch {}
 }
 
 async function runAutoIspWizard() {
@@ -1118,6 +1497,8 @@ async function boot() {
   $("btnSbGH").innerHTML = `${SVG_ICONS.github}<span>GH</span>`;
 
   S.boot = await invoke("cmd_get_boot_state");
+  $("lblAppTitle").textContent = `${S.boot.app_name.toUpperCase()} v${S.boot.app_version}`;
+  $("lblSbVersion").textContent = `QUANTUM APEX • RUST v${S.boot.app_version}`;
   populateSettingsUI(S.boot.settings);
   S.history = S.boot.history;
   $("outIspAdvisor").textContent = S.boot.isp_advisor;
@@ -1139,7 +1520,31 @@ async function boot() {
   $("btnTitleIG").onclick = $("btnSbIG").onclick = () => openUrl(S.boot.creator_ig_url);
   $("btnTitleGH").onclick = $("btnSbGH").onclick = () => openUrl(S.boot.creator_gh_url);
   $("btnPrivacy").onclick = togglePrivacyMode;
+  $("btnGuide").onclick = openOnboardingModal;
+  $("btnMiniWidget").onclick = async () => {
+    try {
+      const opened = await invoke("cmd_toggle_mini_widget");
+      toast(opened ? "Mini Floating Widget opened (Always-On-Top)!" : "Mini Widget closed.", "info");
+    } catch (e) { toast(String(e), "error"); }
+  };
   $("btnPanic").onclick = panicDisconnect;
+  $("btnUpdateDismiss").onclick = () => $("updateBanner").classList.remove("open");
+  $("btnUpdateNow").onclick = async () => {
+    if (!PENDING_UPDATE) return;
+    $("btnUpdateNow").disabled = true;
+    $("lblUpdateText").textContent = "Downloading & verifying SHA-256 checksum...";
+    try {
+      const msg = await invoke("cmd_apply_update", {
+        downloadUrl: PENDING_UPDATE.download_url,
+        sha256Url: PENDING_UPDATE.sha256_url,
+        assetName: PENDING_UPDATE.asset_name
+      });
+      toast(msg, "accent");
+    } catch (e) {
+      toast(String(e), "error");
+      $("btnUpdateNow").disabled = false;
+    }
+  };
   $("btnLang").onclick = () => { applyLanguage(S.settings.language === "FA" ? "EN" : "FA"); saveSettingsNow(true); };
   $("btnPalette").onclick = openCommandPalette;
   $("btnAdmin").onclick = () => invoke("cmd_elevate_admin");
@@ -1193,6 +1598,7 @@ async function boot() {
   };
   $("btnWizard").onclick = runAutoIspWizard;
   $("btnFavs").onclick = () => runScan("favs");
+  $("btnSmartConnect").onclick = runSmartConnect;
   $("btnScan").onclick = () => runScan("full");
   $("btnPause").onclick = async () => { S.isPaused = await invoke("cmd_toggle_pause_scan"); syncScanButtons(); };
   $("btnDisc18").onclick = () => runScan("discover18");
@@ -1256,6 +1662,14 @@ async function boot() {
   $("btnActQr").onclick = () => showQrModal(getSelectedRow());
   $("btnActMultiQr").onclick = openMultiQrGrid;
   $("btnActCard").onclick = () => openShareCard(getSelectedRow());
+  $("btnActTgPost").onclick = async () => {
+    try {
+      const txt = await invoke("cmd_build_telegram_summary", { ispName: S.settings.isp_name, lang: S.settings.language });
+      copyText(txt, false);
+    } catch (e) { toast(String(e), "warn"); }
+  };
+  $("btnActClean").onclick = openConfigCleanerModal;
+  $("btnActInject").onclick = openCleanIpInjectorModal;
   $("btnActIspRep").onclick = openIspReportModal;
   $("btnActUri").onclick = async () => {
     const r = getSelectedRow(); if (!r) return;
@@ -1273,6 +1687,8 @@ async function boot() {
   };
   $("btnActDuel").onclick = () => openLiveDuelModal(getSelectedRows());
   $("btnActSoak").onclick = () => openSoakModal(getSelectedRow());
+  $("btnActSrvHist").onclick = () => openServerHistoryModal(getSelectedRow());
+  $("btnActBench3").onclick = runTunnelBenchmarkTop3;
   $("btnActBundle").onclick = async () => {
     if (!S.displayedRows.length) return toast("Run a scan first.", "warn");
     try { toast(await invoke("cmd_export_pack", { kind: "bundle", rows: S.displayedRows, settings: collectSettings(), useWarpMultihop: $("chkMultiHop").checked }), "accent"); } catch {}
@@ -1477,6 +1893,29 @@ async function boot() {
     openModal(`<div class="sec-title">CONFIG HEALTH VALIDATOR</div><pre class="out-box">Loaded Servers: ${r.total}\nUnique PrivateKeys: ${r.unique_privkeys}\nWith PresharedKey: ${r.with_psk}\nWith AWG Params: ${r.with_awg}\nIPv6 Endpoints: ${r.ipv6_count}\nNative Ports: [${r.native_ports.join(", ")}]\nStatus: ${r.healthy ? "HEALTHY ✓" : "ISSUES FOUND ⚠"}</pre><div class="row"><div class="spacer"></div><button class="btn primary" onclick="closeModal()">Close</button></div>`);
   };
   $("btnOpenConverter").onclick = () => openUniversalConverterModal("");
+  $("btnAddSub").onclick = () => {
+    const url = $("edSubUrl").value.trim();
+    if (!url.startsWith("http://") && !url.startsWith("https://")) return toast("Enter a valid http(s):// subscription URL.", "warn");
+    const name = $("edSubName").value.trim() || `Sub #${(S.settings.subscriptions || []).length + 1}`;
+    S.settings.subscriptions = S.settings.subscriptions || [];
+    S.settings.subscriptions.push({ name, url, enabled: true });
+    $("edSubName").value = ""; $("edSubUrl").value = "";
+    renderSubscriptionsList(); saveSettingsNow(true);
+    toast(`Added subscription '${name}'!`, "accent");
+  };
+  $("btnRefreshSubs").onclick = async () => {
+    const subs = S.settings.subscriptions || [];
+    if (!subs.length) return toast("Add at least one subscription URL first.", "warn");
+    toast("Syncing all enabled subscriptions...", "info");
+    try {
+      const res = await invoke("cmd_refresh_subscriptions", { subs });
+      $("lblSource").textContent = `| ${res.description}`;
+      $("lblSource").style.color = "var(--accent)";
+      switchPage(0);
+      toast(`Synced ${res.servers.length} servers — starting scan!`, "accent");
+      runScan("full");
+    } catch (e) { toast(String(e), "error"); }
+  };
 
   // Router & Multi-Hop Tab
   $("btnResolveDom").onclick = async () => {
@@ -1508,8 +1947,24 @@ async function boot() {
     $("outExport").textContent = S.exportMap[S.activeExpTab] || "";
   });
   $("btnCopyExp").onclick = () => copyText($("outExport").textContent, true);
+  $("btnQrExp").onclick = async () => {
+    let payload = ($("outExport").textContent || "").trim();
+    if (!payload) return toast("Run a scan first.", "warn");
+    if (S.activeExpTab === "nekobox") payload = payload.split("\n")[0].trim();
+    if (payload.length > 2600) return toast("Active tab payload is too large for a single QR code — copy or save to file instead.", "warn");
+    try {
+      const mat = await invoke("cmd_make_qr_matrix", { payload });
+      const c = document.createElement("canvas"); c.width = 360; c.height = 360;
+      paintQrOnCanvas(c.getContext("2d"), mat, 0, 0, 360);
+      showCanvasPngModal(`Client QR — ${S.activeExpTab.toUpperCase()}`, c, `wg_${S.activeExpTab}_qr.png`);
+    } catch (e) { toast(String(e), "error"); }
+  };
   $("btnSaveExp").onclick = async () => {
-    const names = { router: "mikrotik_openwrt.rsc", failover: "mikrotik_failover.rsc", singbox: "singbox_failover.json", mihomo: "clash_mihomo.yaml", xray: "xray_wg.json", wow: "warp_in_warp.json" };
+    const names = {
+      router: "mikrotik_openwrt.rsc", failover: "mikrotik_failover.rsc", singbox: "singbox_failover.json",
+      amnezia: "amnezia_vpn_uri.txt", hiddify: "hiddify_profile.json", nekobox: "nekobox_links.txt",
+      mihomo: "clash_mihomo.yaml", xray: "xray_wg.json", wow: "warp_in_warp.json"
+    };
     try { toast(await invoke("cmd_save_text_dialog", { defaultName: names[S.activeExpTab] || "export.txt", content: $("outExport").textContent }), "accent"); } catch {}
   };
 
@@ -1527,7 +1982,21 @@ async function boot() {
 
   // Settings & Vault Tab
   $("selTheme").onchange = () => { applyTheme($("selTheme").value); saveSettingsNow(true); };
+  $("chkLiteMode").onchange = () => { applyLiteMode(); saveSettingsNow(true); };
   $("chkCompactRows").onchange = applyCompactRows;
+  $("btnCheckUpdate").onclick = () => checkUpdates(false);
+  invoke("cmd_get_windows_integration").then(st => {
+    $("chkWinSendTo").checked = !!st.sendto;
+    $("chkWinConfAssoc").checked = !!st.conf_assoc;
+  }).catch(() => {});
+  $("chkWinSendTo").onchange = async () => {
+    try { toast(await invoke("cmd_toggle_sendto", { enable: $("chkWinSendTo").checked }), "accent"); }
+    catch (e) { toast(String(e), "error"); }
+  };
+  $("chkWinConfAssoc").onchange = async () => {
+    try { toast(await invoke("cmd_toggle_conf_assoc", { enable: $("chkWinConfAssoc").checked }), "accent"); }
+    catch (e) { toast(String(e), "error"); }
+  };
   $("btnSaveAll").onclick = () => saveSettingsNow();
   $("btnClearBl").onclick = () => { S.settings.blacklist = {}; saveSettingsNow(true); renderResultsTable(); toast("Blacklist cleared.", "accent"); };
   $("btnExportVault").onclick = async () => {
@@ -1556,8 +2025,28 @@ async function boot() {
     scSamples.push(ev.payload.mbps);
     drawSpeedCurve(scSamples, `t=${ev.payload.sec}s • ${ev.payload.mbps} Mbps`);
   });
+  await listen("tunnel-bench-progress", ev => {
+    const p = ev.payload || {};
+    if ($("bench3Status") && p.msg) $("bench3Status").textContent = p.msg;
+    if ($("bench3Out") && p.msg) $("bench3Out").textContent += `\n${p.msg}`;
+  });
+  await listen("global-hotkey-toggle", async () => {
+    if (S.settings?.global_hotkey_enabled === false) return;
+    logConsole("HOTKEY", "Ctrl+Alt+W triggered!");
+    if (S.connectedRow) {
+      await disconnectTunnel();
+      invoke("cmd_send_notification", { title: "WG Scanner Ultimate", body: "Disconnected via Global Hotkey (Ctrl+Alt+W)." }).catch(() => {});
+    } else if (!S.isScanning) {
+      invoke("cmd_send_notification", { title: "WG Scanner Ultimate", body: "Smart Connect started via Ctrl+Alt+W..." }).catch(() => {});
+      await runSmartConnect();
+      if (S.connectedRow) {
+        invoke("cmd_send_notification", { title: "WG Scanner Connected", body: `${S.connectedRow.name} (${Math.round(S.connectedRow.ping_ms)}ms • wg:${S.connectedRow.port})` }).catch(() => {});
+      }
+    }
+  });
 
-  // Native Tauri v2 Multi-File Drag & Drop (1 or multiple .conf, .zip, or folders -> Instant Auto-Scan!)
+  // Native Tauri v2 Multi-File Drag & Drop + Single-Instance External File Open (Send To / Double-Click)
+  await listen("external-open-files", ev => handleIncomingPaths(ev.payload));
   try {
     if (typeof appWin.onDragDropEvent === "function") {
       await appWin.onDragDropEvent(async ev => {
@@ -1570,50 +2059,7 @@ async function boot() {
           overlay?.classList.remove("open");
         } else if (p.type === "drop") {
           overlay?.classList.remove("open");
-          const paths = p.paths || [];
-          if (!paths.length) return;
-          try {
-            const res = await invoke("cmd_load_sources", { paths });
-            if (res.servers && res.servers.length) {
-              if (paths.length === 1) {
-                S.settings.profiles[S.settings.active_profile] = paths[0];
-              }
-              // Clear stale country filter if it doesn't match any newly dropped server
-              const cf = $("edCountry").value.trim().toLowerCase();
-              if (cf) {
-                const terms = cf.split(/[,;|]+/).map(x => x.trim()).filter(Boolean);
-                const anyMatch = res.servers.some(s => {
-                  const hay = `${s.name} ${s.location} ${s.country} ${s.ip}`.toLowerCase();
-                  return terms.some(t => hay.includes(t));
-                });
-                if (!anyMatch) $("edCountry").value = "";
-              }
-              $("lblSource").textContent = `| ${res.description}`;
-              $("lblSource").style.color = "var(--accent)";
-              await saveSettingsNow(true);
-              switchPage(0);
-              const isFa = S.settings?.language === "FA";
-              toast(
-                isFa
-                  ? `⚡ ${res.servers.length} سرور از ${paths.length} فایل بارگذاری شد — شروع اسکن خودکار...`
-                  : `⚡ Loaded ${res.servers.length} server(s) from ${paths.length} dropped item(s) — Starting scan...`,
-                "accent"
-              );
-              logConsole("DROP", `Auto-scanning ${res.description} (${paths.length} dropped item(s))`);
-              if (S.isScanning) {
-                await invoke("cmd_stop_scan");
-                await new Promise(r => setTimeout(r, 450));
-              }
-              if (!S.isScanning) runScan("full");
-            } else {
-              toast(
-                S.settings?.language === "FA"
-                  ? "هیچ فایل WireGuard معتبر (.conf یا .zip) در فایل‌های رها شده پیدا نشد."
-                  : "No valid WireGuard .conf / .zip found in dropped item(s).",
-                "warn"
-              );
-            }
-          } catch (e) { toast(String(e), "error"); }
+          await handleIncomingPaths(p.paths || []);
         }
       });
     }
@@ -1638,12 +2084,78 @@ async function boot() {
   drawHistogram([]);
   loadActiveProfileSource();
   refreshHistoryUI();
+  invoke("cmd_take_pending_open_paths").then(paths => {
+    if (paths && paths.length) handleIncomingPaths(paths);
+  }).catch(() => {});
+  if (S.settings.auto_refresh_subs && (S.settings.subscriptions || []).some(s => s.enabled)) {
+    invoke("cmd_refresh_subscriptions", { subs: S.settings.subscriptions }).then(res => {
+      if (res.servers?.length) {
+        $("lblSource").textContent = `| ${res.description}`;
+        $("lblSource").style.color = "var(--accent)";
+        logConsole("SUBS", `Auto-synced ${res.description}`);
+      }
+    }).catch(() => {});
+  }
+  if (S.settings.check_updates_on_start !== false) {
+    setTimeout(() => checkUpdates(true), 2800);
+  }
+  if (!S.settings.onboarding_done) {
+    setTimeout(() => openOnboardingModal(), 600);
+  }
   invoke("cmd_check_dual_stack").then(([ok, desc]) => {
     $("lblDualStack").textContent = `🌐 ${desc}`;
     $("lblDualStack").style.color = ok ? "var(--accent)" : "var(--muted)";
   });
   setInterval(pollTelemetry, 2000);
-  logConsole("SYSTEM", `WG Scanner Ultimate v1.0 (Rust Quantum Apex) ready — made with ❤️ by @airezvm`);
+  // Background Scheduled Auto-Scan + Tray Monitor Health Alerts (every 30s tick)
+  setInterval(async () => {
+    if (S.isScanning) return;
+    const now = new Date();
+    const nowMs = now.getTime();
+    // #18 Scheduled Auto-Scan (interval or daily HH:MM)
+    if (S.settings?.scheduler_enabled) {
+      const hhmm = (S.settings.scheduler_time_hhmm || "").trim();
+      const curHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${curHHMM}`;
+      const dueTime = hhmm.length === 5 && curHHMM === hhmm && S.lastSchedDayKey !== dayKey;
+      const intervalMs = Math.max(10, S.settings.scheduler_interval_min || 120) * 60000;
+      const dueInterval = !hhmm && (nowMs - S.lastSchedRunMs >= intervalMs);
+      if (dueTime || dueInterval) {
+        S.lastSchedRunMs = nowMs;
+        S.lastSchedDayKey = dayKey;
+        logConsole("SCHED", "Running Scheduled Auto-Scan...");
+        await runScan("full");
+        const top = S.lastScan?.rows?.[0];
+        if (top) {
+          invoke("cmd_send_notification", {
+            title: "Scheduled Scan Complete",
+            body: `Best: ${top.name} (${Math.round(top.ping_ms)}ms • ${top.rank_grade} • wg:${top.port})`
+          }).catch(() => {});
+        }
+        return;
+      }
+    }
+    // #6 Background Tray Monitor + Windows Toast Alert
+    if (S.settings?.tray_monitor_enabled) {
+      const monMs = Math.max(2, S.settings.tray_monitor_interval_min || 10) * 60000;
+      if (nowMs - S.lastTrayCheckMs >= monMs) {
+        S.lastTrayCheckMs = nowMs;
+        const target = S.connectedRow || (S.displayedRows || []).find(r => r.favorite) || S.displayedRows?.[0];
+        if (target) {
+          try {
+            const [[ms, st]] = await invoke("cmd_probe_duel_round", { rows: [target], settings: collectSettings() });
+            if (ms == null || st === "SPOOFED") {
+              invoke("cmd_send_notification", {
+                title: "⚠ WG Server Alert",
+                body: `${target.name} (wg:${target.port}) did not respond (${st}). Open WG Scanner to switch!`
+              }).catch(() => {});
+            }
+          } catch {}
+        }
+      }
+    }
+  }, 30000);
+  logConsole("SYSTEM", `WG Scanner Ultimate v1.3 (Rust Quantum Apex) ready — made with ❤️ by @airezvm`);
 }
 
 boot();

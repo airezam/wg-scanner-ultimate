@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="WG Scanner Ultimate v1.0 — نسخه کوانتوم آپکس با زبان Rust" width="100%" />
+<img src="assets/banner.svg" alt="WG Scanner Ultimate v1.3 — نسخه کوانتوم آپکس با زبان Rust" width="100%" />
 
 <br />
 
@@ -16,12 +16,12 @@
 [![Stars](https://img.shields.io/github/stars/airezam/wg-scanner-ultimate?style=for-the-badge&color=fbbf24&label=ستاره)](https://github.com/airezam/wg-scanner-ultimate/stargazers)
 [![Rust](https://img.shields.io/badge/موتور-100%25_Rust_%2B_Tokio-f97316?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Tauri v2](https://img.shields.io/badge/رابط_کاربری-Tauri_v2-38bdf8?style=for-the-badge&logo=tauri&logoColor=white)](https://v2.tauri.app/)
-[![Portable Size](https://img.shields.io/badge/حجم_فایل_پرتابل-6.77_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
+[![Portable Size](https://img.shields.io/badge/حجم_فایل_پرتابل-7.73_MB-a855f7?style=for-the-badge)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe)
 [![License](https://img.shields.io/badge/لایسنس-MIT-22c55e?style=for-the-badge)](LICENSE)
 
 <br />
 
-[![دانلود مستقیم فایل اجرایی](https://img.shields.io/badge/⬇️_دانلود_مستقیم_WGScannerUltimate__v1.1.exe_(6.77_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe)
+[![دانلود مستقیم فایل اجرایی](https://img.shields.io/badge/⬇️_دانلود_مستقیم_WGScannerUltimate__v1.3.exe_(7.73_MB)-00c853?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe)
 &nbsp;
 [![وب‌سایت زنده معرفی](https://img.shields.io/badge/🌐_مشاهده_وب‌سایت_تعاملی_زنده-d9ab5c?style=for-the-badge&logo=githubpages&logoColor=05060a)](https://airezam.github.io/wg-scanner-ultimate/)
 
@@ -65,16 +65,16 @@
 
 ## 🚀 چرا نسخه Quantum Apex با زبان Rust و Tauri v2؟
 
-**WG Scanner Ultimate v1.0** یک ابزار تخصصی، فوق‌سریع و پرچمدار برای ویندوز است که **۱۰۰٪ با زبان Rust (`tokio`)** و رابط کاربری مدرن **Cyber-SOC Glassmorphism (Tauri v2)** بازنویسی شده است. این برنامه بدون نیاز به نصب، بدون پایتون و تنها در یک فایل پرتابل **`6.76 MB`** اجرا می‌شود و به‌جای پینگ ساده، از **هندشیک واقعی و رمزنگاری‌شده WireGuard (`Noise_IKpsk2`)** برای کشف بهترین و واقعی‌ترین سرورها و پورت‌های باز روی اینترنت ایران و جهان استفاده می‌کند.
+**WG Scanner Ultimate v1.3** یک ابزار تخصصی، فوق‌سریع و پرچمدار برای ویندوز است که **۱۰۰٪ با زبان Rust (`tokio`)** و رابط کاربری مدرن **Cyber-SOC Glassmorphism (Tauri v2)** بازنویسی شده است. این برنامه بدون نیاز به نصب، بدون پایتون و تنها در یک فایل پرتابل **`7.73 MB`** اجرا می‌شود و به‌جای پینگ ساده، از **هندشیک واقعی و رمزنگاری‌شده WireGuard (`Noise_IKpsk2`)** برای کشف بهترین و واقعی‌ترین سرورها و پورت‌های باز روی اینترنت ایران و جهان استفاده می‌کند.
 
-| معیار مقایسه | نسخه قبلی (Python + PySide6) | **نسخه جدید (Rust + Tauri v2)** |
+| معیار مقایسه | نسخه قبلی (Python + PySide6) | **نسخه جدید v1.3 (Rust + Tauri v2)** |
 | :--- | :---: | :---: |
-| **حجم فایل اجرایی پرتابل (`.exe`)** | `50.6 MB` | **`6.76 MB`** *(۷.۵ برابر سبک‌تر!)* |
+| **حجم فایل اجرایی پرتابل (`.exe`)** | `50.6 MB` | **`7.73 MB`** *(۶.۵ برابر سبک‌تر!)* |
 | **سرعت بالا آمدن برنامه** | ۲.۵ تا ۴ ثانیه | **آنی (`کمتر از ۰.۳ ثانیه`)** |
 | **موتور رمزنگاری `Noise_IKpsk2`** | رپر پایتون | **کاملاً بومی (`x25519-dalek` + `BLAKE2s` + `ChaCha20-Poly1305`)** |
 | **سرعت اسکن UDP روی ویندوز** | محدود به asyncio | **چندسوکت موازی `tokio` + Deadline Pacing دقیق** |
 | **پاک‌زیستی (Zero-Clutter)** | `%APPDATA%` / `%TEMP%` | **تضمین‌شده: ۰ فایل اضافه کنار فایل `.exe`** |
-| **رابط کاربری و زبان** | دسکتاپ Qt | **۵ تم نئونی • فارسی راست‌چین (RTL) و انگلیسی • رادار زنده ۶۰ فریم** |
+| **رابط کاربری و زبان** | دسکتاپ Qt | **۶ تم (شامل Arctic Light + Lite Mode) • فارسی RTL و انگلیسی • ویجت شناور Mini** |
 
 ---
 
@@ -101,14 +101,15 @@
 - **ابزارهای حرفه‌ای گیم و مسیر:** تست مسیر بازی‌های آنلاین (Valorant, CS2, Warzone, Dota 2, LoL, Fortnite, Apex, PUBG)، تست Bufferbloat (`A+` تا `F`)، تست Packet Policing (`64/512/1280B`)، تست نشت IPv6، نمودار گلوگاه Traceroute، دوئل زنده همزمان تا ۳ سرور و تست پایداری پیوسته ۳۰ ثانیه‌ای (Soak Test).
 
 ### 📦 ۴. ایمپورت هوشمند و استودیوی خروجی همه‌کاره
-- **ایمپورت بی‌دردسر:** پشتیبانی بومی از **Drag & Drop** پوشه، فایل `.zip` و `.conf`، لینک `wireguard://`، **استخراج خودکار از پست‌های شلوغ تلگرام فارسی**، لینک سابسکریپشن، رنج CIDR، **ثبت‌نام رایگان و تک‌کلیکی Cloudflare WARP** و ممیزی کلیدهای منقضی‌شده.
-- **خروجی برای تمام کلاینت‌ها و روترها:**
-  - کانفیگ استاندارد WireGuard / AmneziaWG (`.conf`) و لینک `wireguard://`
+- **ایمپورت بی‌دردسر:** پشتیبانی بومی از **Drag & Drop** چندتایی پوشه، `.zip`، `.conf` و **اسکرین‌شات QR (`.png/.jpg/.webp`)**، لینک `wireguard://` و **AmneziaVPN `vpn://`**، **استخراج خودکار از پست‌های شلوغ تلگرام فارسی**، **مدیریت لینک‌های Subscription**، رنج CIDR، **ثبت‌نام رایگان و تک‌کلیکی Cloudflare WARP** و ممیزی کلیدهای منقضی‌شده.
+- **خروجی برای تمام کلاینت‌های موبایل، دسکتاپ و روتر:**
+  - کانفیگ WireGuard / AmneziaWG با **تغییر نام هوشمند** (`DE_38ms_wg443_Splus.conf`)، **پاک‌ساز کانفیگ‌های مرده** و **تزریق IP تمیز (Clean IP Injector)**
+  - **AmneziaVPN (`vpn://`)**، **Hiddify Next JSON** و **NekoBox / v2rayNG** همراه با QR فوری!
   - **Sing-box JSON** *(شامل زنجیره Multi-Hop WG→WARP و WARP-in-WARP)*
   - **Clash Meta / Mihomo YAML** *(همراه با `reserved` وارپ و Failover خودکار)*
   - **Xray / v2rayN JSON**
   - **MikroTik RouterOS v7** *(ارسال مستقیم REST/SSH + بازگشت تک‌کلیکی Rollback + اسکریپت Netwatch Failover)* و **OpenWrt UCI**
-- **اشتراک‌گذاری حرفه‌ای:** ارسال سریع بسته کانفیگ‌ها به موبایل روی وای‌فای محلی با QR امن ۶۰ ثانیه‌ای، کارت گرافیکی PNG آماده اشتراک در تلگرام، برگه چندتایی QR، گزارش روزانه اپراتور (PNG) و مقایسه تفاوت دو کانفیگ (Diff).
+- **اتوماسیون و ابزارهای پیشرفته v1.3:** **آپدیتر خودکار درون‌برنامه‌ای با تایید SHA-256**، **اتصال هوشمند تک‌کلیکی (`⚡ Smart`)**، **بنچمارک سرعت واقعی داخل تانل (Top 3)**، **نمودار تاریخچه هر سرور + نشان پایداری `💎`**، **ماتریس مقایسه اپراتورها (ISP Matrix)**، **ویجت شناور Mini روی صفحه**، **کلید میانبر سراسری (`Ctrl+Alt+W`)**، **ادغام با راست‌کلیک Send To و دابل‌کلیک `.conf` ویندوز**، **پایشگر پس‌زمینه + نوتیفیکیشن بومی ویندوز**، **زمان‌بندی اسکن خودکار**، **خلاصه آماده پست تلگرام** و **حالت ترمینال CLI (`--scan --export --json`)**.
 
 ---
 
@@ -116,6 +117,7 @@
 
 | کلید میانبر | عملکرد |
 | :---: | :--- |
+| `Ctrl + Alt + W` | **کلید میانبر سراسری ویندوز** — اتصال هوشمند / قطع اتصال از هر پنجره‌ای |
 | `Ctrl + K` | باز کردن **Command Palette** (دسترسی سریع به همه ابزارها و تم‌ها) |
 | `Ctrl + Enter` | **اتصال / سوییچ آنی (Hot-Swap)** به سرور انتخاب‌شده |
 | `Ctrl + Q` | نمایش **QR Code موبایل** برای سرور انتخاب‌شده |
@@ -130,14 +132,14 @@
 
 فایل پرتابل ویندوز بدون نیاز به نصب و بدون نیاز به پایتون آماده اجراست:
 
-1. دانلود مستقیم: [**`WGScannerUltimate_v1.1.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.1.exe) (`6.77 MB`)
+1. دانلود مستقیم: [**`WGScannerUltimate_v1.3.exe`**](https://github.com/airezam/wg-scanner-ultimate/releases/latest/download/WGScannerUltimate_v1.3.exe) (`7.73 MB`)
 2. بررسی هش امنیتی فایل در PowerShell:
    ```powershell
-   Get-FileHash .\WGScannerUltimate_v1.1.exe -Algorithm SHA256
+   Get-FileHash .\WGScannerUltimate_v1.3.exe -Algorithm SHA256
    ```
    مقدار صحیح **SHA-256**:
    ```text
-   50A335503D0A0DD8561DCF697BB1611F4D2108BDA5B1A9DAC70DEC9DE9DE655E
+   1F822D7599A1296B1CF287E06691DD0B60BC43F1C878EC787BD8EF19E7FCAF6E
    ```
 
 <details>

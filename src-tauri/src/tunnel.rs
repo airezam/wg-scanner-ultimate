@@ -463,6 +463,179 @@ pub fn set_windows_startup(enable: bool) -> Result<String, String> {
     }
 }
 
+pub fn sendto_shortcut_path() -> Option<PathBuf> {
+    std::env::var("APPDATA")
+        .ok()
+        .map(|a| PathBuf::from(a).join(r"Microsoft\Windows\SendTo\WG Scanner Ultimate.lnk"))
+}
+
+pub fn is_sendto_registered() -> bool {
+    sendto_shortcut_path().map(|p| p.is_file()).unwrap_or(false)
+}
+
+pub fn register_windows_sendto(enable: bool) -> Result<String, String> {
+    let Some(lnk) = sendto_shortcut_path() else {
+        return Err("Could not locate Windows SendTo directory.".into());
+    };
+    if !enable {
+        let _ = std::fs::remove_file(&lnk);
+        return Ok("Removed 'Send To -> WG Scanner Ultimate'.".into());
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let exe_s = exe.to_string_lossy().replace('\'', "''");
+    let lnk_s = lnk.to_string_lossy().replace('\'', "''");
+    let ps = format!(
+        "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('{lnk_s}'); $s.TargetPath = '{exe_s}'; $s.IconLocation = '{exe_s},0'; $s.Description = 'Scan WireGuard Configs with WG Scanner Ultimate'; $s.Save()"
+    );
+    let (rc, out, err) = run_hidden_cmd("powershell", &["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps]);
+    if rc == 0 {
+        Ok("Registered Windows 'Right-Click -> Send To -> WG Scanner Ultimate'!".into())
+    } else {
+        Err(format!("SendTo error: {}", if err.is_empty() { out } else { err }))
+    }
+}
+
+pub fn is_conf_associated() -> bool {
+    let (rc, _, _) = run_hidden_cmd("reg", &["query", r"HKCU\Software\Classes\WGScannerUltimate.Conf\shell\open\command"]);
+    rc == 0
+}
+
+pub fn register_conf_association(enable: bool) -> Result<String, String> {
+    if !enable {
+        let _ = run_hidden_cmd("reg", &["delete", r"HKCU\Software\Classes\WGScannerUltimate.Conf", "/f"]);
+        let _ = run_hidden_cmd("reg", &["delete", r"HKCU\Software\Classes\.conf\OpenWithProgids", "/v", "WGScannerUltimate.Conf", "/f"]);
+        return Ok("Removed .conf 'Open With' association.".into());
+    }
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let open_cmd = format!("\"{}\" \"%1\"", exe.display());
+    let icon_val = format!("\"{}\",0", exe.display());
+    let cmds = [
+        vec!["add", r"HKCU\Software\Classes\WGScannerUltimate.Conf", "/ve", "/t", "REG_SZ", "/d", "WireGuard Configuration (WG Scanner Ultimate)", "/f"],
+        vec!["add", r"HKCU\Software\Classes\WGScannerUltimate.Conf\DefaultIcon", "/ve", "/t", "REG_SZ", "/d", &icon_val, "/f"],
+        vec!["add", r"HKCU\Software\Classes\WGScannerUltimate.Conf\shell\open\command", "/ve", "/t", "REG_SZ", "/d", &open_cmd, "/f"],
+        vec!["add", r"HKCU\Software\Classes\.conf\OpenWithProgids", "/v", "WGScannerUltimate.Conf", "/t", "REG_NONE", "/f"],
+    ];
+    for args in cmds {
+        let (rc, out, err) = run_hidden_cmd("reg", &args);
+        if rc != 0 {
+            return Err(format!("Registry error: {}", if err.is_empty() { out } else { err }));
+        }
+    }
+    Ok("Registered .conf files with WG Scanner Ultimate (Right-Click -> Open With / Double-Click)!".into())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SingleInstanceInfo {
+    pub pid: u32,
+    pub port: u16,
+    pub token: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SingleInstanceMsg {
+    pub token: String,
+    pub paths: Vec<String>,
+}
+
+/// If another WG Scanner Ultimate GUI is already running, forwards file paths to it and returns true.
+pub fn try_forward_to_running_instance(temp_dir: &Path, paths: &[String]) -> bool {
+    use std::io::Write;
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+
+    let info_path = temp_dir.join("instance.json");
+    let Ok(raw) = std::fs::read_to_string(&info_path) else {
+        return false;
+    };
+    let Ok(info) = serde_json::from_str::<SingleInstanceInfo>(&raw) else {
+        return false;
+    };
+    if info.pid == std::process::id() {
+        return false;
+    }
+    let addr = SocketAddr::from(([127, 0, 0, 1], info.port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
+        let _ = std::fs::remove_file(&info_path);
+        return false;
+    };
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
+    let payload = SingleInstanceMsg {
+        token: info.token,
+        paths: paths.to_vec(),
+    };
+    if let Ok(json) = serde_json::to_vec(&payload) {
+        if stream.write_all(&json).is_ok() {
+            return true;
+        }
+    }
+    false
+}
+
+/// Native Windows Toast notification (zero external crate bloat, safe fallback).
+pub fn send_windows_notification(title: &str, body: &str) {
+    let esc = |s: &str| {
+        s.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "''")
+    };
+    let t = esc(title);
+    let b = esc(body);
+    let ps = format!(
+        "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null; \
+         [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] > $null; \
+         $xml = New-Object Windows.Data.Xml.Dom.XmlDocument; \
+         $xml.LoadXml('<toast><visual><binding template=\"ToastGeneric\"><text>{t}</text><text>{b}</text></binding></visual></toast>'); \
+         $toast = New-Object Windows.UI.Notifications.ToastNotification $xml; \
+         [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('WG Scanner Ultimate').Show($toast)"
+    );
+    std::thread::spawn(move || {
+        let _ = run_hidden_cmd("powershell", &["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps]);
+    });
+}
+
+/// #17 Pure Windows Global Hotkey listener (Ctrl+Alt+W) — works even when minimized to tray or gaming!
+#[cfg(windows)]
+pub fn spawn_global_hotkey_listener<F>(enabled: std::sync::Arc<std::sync::atomic::AtomicBool>, on_trigger: F)
+where
+    F: Fn() + Send + 'static,
+{
+    use std::sync::atomic::Ordering;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetMessageW, MSG, WM_HOTKEY};
+
+    std::thread::spawn(move || unsafe {
+        const HOTKEY_ID: i32 = 1;
+        const VK_W: u32 = 0x57;
+        if RegisterHotKey(
+            std::ptr::null_mut(),
+            HOTKEY_ID,
+            MOD_CONTROL | MOD_ALT | MOD_NOREPEAT,
+            VK_W,
+        ) == 0
+        {
+            return;
+        }
+        let mut msg: MSG = std::mem::zeroed();
+        while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+            if msg.message == WM_HOTKEY && msg.wParam == HOTKEY_ID as usize && enabled.load(Ordering::Relaxed) {
+                on_trigger();
+            }
+        }
+        UnregisterHotKey(std::ptr::null_mut(), HOTKEY_ID);
+    });
+}
+
+#[cfg(not(windows))]
+pub fn spawn_global_hotkey_listener<F>(_enabled: std::sync::Arc<std::sync::atomic::AtomicBool>, _on_trigger: F)
+where
+    F: Fn() + Send + 'static,
+{
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

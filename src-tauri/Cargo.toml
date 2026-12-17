@@ -1,7 +1,7 @@
 [package]
 name = "wg-scanner-ultimate"
-version = "1.1.0"
-description = "WG Scanner Ultimate v1.1 — Quantum Apex Rust Edition (made with love by Alireza Derakhshani / @airezvm)"
+version = "1.3.0"
+description = "WG Scanner Ultimate v1.3 — Quantum Apex Rust Edition (made with love by Alireza Derakhshani / @airezvm)"
 authors = ["Alireza Derakhshani <https://t.me/airezvm>"]
 edition = "2021"
 license = "MIT"
@@ -32,7 +32,10 @@ ipnet = "2"
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
 qrcode = "0.14"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+rqrr = "0.9"
 rfd = "0.15"
 open = "5"
 url = "2"
@@ -43,7 +46,10 @@ similar = "2"
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",
     "Win32_Security_Cryptography",
+    "Win32_System_Console",
     "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
     "Win32_Graphics_Dwm",

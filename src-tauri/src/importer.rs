@@ -1,4 +1,5 @@
-use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
+use base64::{engine::general_purpose::{STANDARD as B64, URL_SAFE_NO_PAD as B64_URL}, Engine as _};
+use flate2::read::ZlibDecoder;
 use ipnet::IpNet;
 use percent_encoding::percent_decode_str;
 use regex::Regex;
@@ -11,7 +12,7 @@ use std::path::Path;
 use std::sync::OnceLock;
 use url::Url;
 
-use crate::constants::CLOUDFLARE_WARP_PUBKEY;
+use crate::constants::{SubscriptionEntry, CLOUDFLARE_WARP_PUBKEY};
 use crate::crypto::{decode_key32, generate_wg_keypair};
 use crate::storage::extract_country_from_name;
 
@@ -184,6 +185,73 @@ pub fn parse_wireguard_uri(uri: &str) -> Option<WgServer> {
     })
 }
 
+/// Decodes an official AmneziaVPN `vpn://` URI (URL-safe base64 + 4-byte BE Qt qCompress length + zlib JSON).
+pub fn parse_amnezia_vpn_uri(uri: &str) -> Option<WgServer> {
+    let payload = uri.trim().strip_prefix("vpn://")?;
+    let clean: String = payload.chars().filter(|c| !c.is_whitespace()).collect();
+    let raw = B64_URL
+        .decode(&clean)
+        .or_else(|_| B64.decode(&clean))
+        .ok()?;
+    let zlib_slice = if raw.len() > 6 && (raw[4] == 0x78) {
+        &raw[4..]
+    } else {
+        &raw[..]
+    };
+    let dec = ZlibDecoder::new(zlib_slice);
+    let mut json_str = String::new();
+    dec.take(512 * 1024).read_to_string(&mut json_str).ok()?;
+    let v: serde_json::Value = serde_json::from_str(&json_str).ok()?;
+    let desc = v["description"].as_str().unwrap_or("AmneziaVPN");
+    let containers = v["containers"].as_array()?;
+    for c in containers {
+        for key in ["awg", "wireguard"] {
+            if let Some(lc_str) = c[key]["last_config"].as_str() {
+                if let Ok(lc_val) = serde_json::from_str::<serde_json::Value>(lc_str) {
+                    if let Some(cfg_txt) = lc_val["config"].as_str() {
+                        if let Some(mut srv) = parse_conf_text(cfg_txt, desc) {
+                            if key == "awg" {
+                                srv.has_awg = true;
+                            }
+                            return Some(srv);
+                        }
+                    }
+                } else if let Some(srv) = parse_conf_text(lc_str, desc) {
+                    return Some(srv);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Decodes WireGuard/AmneziaWG QR codes from a PNG/JPG/WEBP/BMP screenshot image!
+pub fn decode_qr_image_bytes(bytes: &[u8]) -> Vec<String> {
+    let Ok(img) = image::load_from_memory(bytes) else {
+        return Vec::new();
+    };
+    let luma = img.to_luma8();
+    let mut prepared = rqrr::PreparedImage::prepare(luma);
+    let grids = prepared.detect_grids();
+    let mut out = Vec::new();
+    for g in grids {
+        if let Ok((_, content)) = g.decode() {
+            let trimmed = content.trim().to_string();
+            if !trimmed.is_empty() {
+                out.push(trimmed);
+            }
+        }
+    }
+    out
+}
+
+pub fn decode_qr_image_file(path: &Path) -> Vec<String> {
+    let Ok(bytes) = fs::read(path) else {
+        return Vec::new();
+    };
+    decode_qr_image_bytes(&bytes)
+}
+
 fn dedup_servers(servers: Vec<WgServer>) -> Vec<WgServer> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -244,6 +312,21 @@ pub async fn parse_clipboard_or_url(raw_input: &str) -> LoadedInputs {
         }
     }
 
+    // 1b. Extract official AmneziaVPN vpn:// URIs
+    static VPN_RE: OnceLock<Regex> = OnceLock::new();
+    let vpn_re = VPN_RE.get_or_init(|| Regex::new(r"vpn://[A-Za-z0-9_\-+/=]+").unwrap());
+    for m in vpn_re.find_iter(&text) {
+        if let Some(s) = parse_amnezia_vpn_uri(m.as_str()) {
+            if default_priv.is_none() {
+                default_priv = s.privkey.clone();
+            }
+            if template_conf.is_none() {
+                template_conf = s.raw_conf.clone();
+            }
+            servers.push(s);
+        }
+    }
+
     // 2. Extract all [Interface] ... [Peer] blocks (works inside messy emoji/Persian Telegram posts!)
     let iface_positions: Vec<usize> = text
         .match_indices("[Interface]")
@@ -271,6 +354,64 @@ pub async fn parse_clipboard_or_url(raw_input: &str) -> LoadedInputs {
         template_conf,
         servers,
         description: desc,
+    }
+}
+
+pub async fn fetch_all_subscriptions(subs: &[SubscriptionEntry]) -> LoadedInputs {
+    let active: Vec<SubscriptionEntry> = subs
+        .iter()
+        .filter(|s| s.enabled && !s.url.trim().is_empty())
+        .cloned()
+        .collect();
+    if active.is_empty() {
+        return LoadedInputs {
+            default_priv: None,
+            template_conf: None,
+            servers: Vec::new(),
+            description: "No enabled subscriptions.".into(),
+        };
+    }
+
+    let mut handles = Vec::new();
+    for sub in active {
+        handles.push(tokio::spawn(async move {
+            let mut part = parse_clipboard_or_url(&sub.url).await;
+            if !sub.name.trim().is_empty() {
+                for s in &mut part.servers {
+                    if s.name.starts_with("Imported-") || s.name.starts_with("WG-URI-") {
+                        s.name = format!("{} - {}", sub.name.trim(), s.ip);
+                    }
+                }
+            }
+            part
+        }));
+    }
+
+    let mut servers = Vec::new();
+    let mut default_priv = None;
+    let mut template_conf = None;
+    let mut ok_subs = 0usize;
+
+    for h in handles {
+        if let Ok(part) = h.await {
+            if !part.servers.is_empty() {
+                ok_subs += 1;
+                if default_priv.is_none() {
+                    default_priv = part.default_priv;
+                }
+                if template_conf.is_none() {
+                    template_conf = part.template_conf;
+                }
+                servers.extend(part.servers);
+            }
+        }
+    }
+    let servers = dedup_servers(servers);
+    LoadedInputs {
+        default_priv,
+        template_conf,
+        description: format!("Subscriptions: {ok_subs} active ({} unique servers)", servers.len()),
+        servers,
     }
 }
 
@@ -345,6 +486,40 @@ pub fn load_inputs_from_path(source: &str) -> LoadedInputs {
                     };
                 }
             }
+        } else if matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "webp" | "bmp") {
+            let payloads = decode_qr_image_file(p);
+            let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or("QR-Server");
+            for (idx, payload) in payloads.into_iter().enumerate() {
+                let hint = if idx == 0 { stem.to_string() } else { format!("{stem}-{}", idx + 1) };
+                let parsed = if payload.starts_with("wireguard://") {
+                    parse_wireguard_uri(&payload)
+                } else if payload.starts_with("vpn://") {
+                    parse_amnezia_vpn_uri(&payload)
+                } else {
+                    parse_conf_text(&payload, &hint)
+                };
+                if let Some(s) = parsed {
+                    if default_priv.is_none() {
+                        default_priv = s.privkey.clone();
+                    }
+                    if template_conf.is_none() {
+                        template_conf = s.raw_conf.clone();
+                    }
+                    servers.push(s);
+                }
+            }
+            let servers = dedup_servers(servers);
+            let desc = if servers.is_empty() {
+                String::new()
+            } else {
+                format!("QR Image ({} server(s))", servers.len())
+            };
+            return LoadedInputs {
+                default_priv,
+                template_conf,
+                servers,
+                description: desc,
+            };
         } else if ext == "zip" {
             if let Ok(file) = fs::File::open(p) {
                 if let Ok(mut archive) = zip::ZipArchive::new(file) {
@@ -747,5 +922,79 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         assert_eq!(loaded.servers.len(), 2, "Duplicate (ip, pubkey) across dropped files must be deduplicated");
         assert!(loaded.default_priv.is_some());
+    }
+
+    #[test]
+    fn test_qr_image_roundtrip_and_amnezia_vpn_uri() {
+        use image::{ImageBuffer, Luma};
+        use qrcode::QrCode;
+        use std::io::Cursor;
+
+        let kp = generate_wg_keypair();
+        let kp2 = generate_wg_keypair();
+        let conf = format!(
+            "[Interface]\nPrivateKey = {}\nAddress = 10.64.0.2/32\n[Peer]\nPublicKey = {}\nEndpoint = 1.1.1.1:443\nAllowedIPs = 0.0.0.0/0\n",
+            kp.privkey, kp2.pubkey
+        );
+        // Generate real PNG QR image in memory and decode with rqrr
+        let qr = QrCode::new(conf.as_bytes()).unwrap();
+        let w = qr.width();
+        let scale = 6usize;
+        let pad = 24usize;
+        let img_w = (w * scale + pad * 2) as u32;
+        let mut img = ImageBuffer::from_pixel(img_w, img_w, Luma([255u8]));
+        for y in 0..w {
+            for x in 0..w {
+                if qr[(x, y)] == qrcode::Color::Dark {
+                    for dy in 0..scale {
+                        for dx in 0..scale {
+                            img.put_pixel((pad + x * scale + dx) as u32, (pad + y * scale + dy) as u32, Luma([0u8]));
+                        }
+                    }
+                }
+            }
+        }
+        let mut png_bytes = Vec::new();
+        img.write_to(&mut Cursor::new(&mut png_bytes), image::ImageFormat::Png).unwrap();
+        let decoded = decode_qr_image_bytes(&png_bytes);
+        assert_eq!(decoded.len(), 1);
+        let parsed = parse_conf_text(&decoded[0], "QR-Test").unwrap();
+        assert_eq!(parsed.ip, "1.1.1.1");
+        assert_eq!(parsed.default_port, Some(443));
+
+        // Test AmneziaVPN vpn:// encode -> decode round-trip
+        let srv = WgServer {
+            name: "DE-Amnezia".into(),
+            location: "Germany".into(),
+            country: "Germany".into(),
+            ip: "1.1.1.1".into(),
+            ip_version: 4,
+            pubkey: kp2.pubkey.clone(),
+            privkey: Some(kp.privkey.clone()),
+            psk: None,
+            address: Some("10.64.0.2/32".into()),
+            default_port: Some(51820),
+            raw_conf: None,
+            has_awg: true,
+        };
+        let row = crate::scanner::ScanRow {
+            id: "1.1.1.1:51820".into(),
+            score: 94.0, rank_grade: "S+".into(), mos: 4.4, gaming_badge: String::new(),
+            crypto_status: "VERIFIED".into(), trust_pct: 100, ping_ms: 38.0, avg_ms: 39.0,
+            p50_ms: 39.0, p95_ms: 42.0, p99_ms: 44.0, jitter_ms: 1.2, loss_pct: 0.0,
+            burst_loss: 0, tested: true, port: 51820, name: srv.name.clone(),
+            location: srv.location.clone(), country: srv.country.clone(), ip: srv.ip.clone(),
+            favorite: false, blacklisted: false, awg_used: true, extra_open_ports: 0, server: srv,
+        };
+        let settings = crate::constants::AppSettings {
+            awg_enabled: true,
+            ..Default::default()
+        };
+        let vpn_uri = crate::exporters::build_amnezia_vpn_uri(None, &kp.privkey, &row, &settings).unwrap();
+        assert!(vpn_uri.starts_with("vpn://"));
+        let decoded_srv = parse_amnezia_vpn_uri(&vpn_uri).unwrap();
+        assert_eq!(decoded_srv.ip, "1.1.1.1");
+        assert_eq!(decoded_srv.default_port, Some(51820));
+        assert!(decoded_srv.has_awg);
     }
 }

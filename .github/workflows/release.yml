@@ -37,7 +37,7 @@ jobs:
       - name: Prepare Release Artifacts & SHA-256 Checksum
         shell: pwsh
         run: |
-          $tag = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME } else { "v1.1" }
+          $tag = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME -replace '\.0$','' } else { "v1.3" }
           $exeName = "WGScannerUltimate_${tag}.exe"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item -Path "src-tauri\target\release\wg-scanner-ultimate.exe" -Destination "dist\$exeName" -Force

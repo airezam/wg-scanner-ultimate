@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.3.0] — Quantum Apex Flagship Upgrade (20 Major Features)
+### Added — Core UX & Automation
+- **In-App Auto-Updater (SHA-256 Verified)**: Checks GitHub `/releases/latest`, verifies SHA-256 against `SHA256SUMS.txt`, downloads to `%TEMP%`, and self-replaces/restarts cleanly with zero clutter.
+- **One-Click Smart Connect (`⚡ Smart`)**: Scans all servers, selects the top `VERIFIED` server within Quality Guard limits, enables Watchdog, and connects automatically.
+- **Dead Config Cleaner**: Export Alive-Only `.zip` archives or move dead `.conf` files in a local folder to `_Dead_Configs/` with one click.
+- **Windows Shell Integration & Single-Instance IPC**: Right-click `"Send To → WG Scanner"`, double-click `.conf` file association, and single-instance forwarding so new files open & scan inside the running window.
+- **Ready-to-Post Telegram Summary**: Copies formatted bilingual EN/FA Top-5 server rankings ready to paste into Telegram channels/groups.
+- **First-Run 3-Step Onboarding Guide (FA / EN)**: Interactive Quick-Start modal accessible anytime via `?` in the titlebar.
+- **Clean IP Injector**: Inject your fastest discovered Clean IP:Port into all loaded WireGuard/WARP configs and export as a ready-to-use `.zip`.
+- **Subscription URL Manager**: Save, toggle, and auto-sync multiple WireGuard/WARP subscription links on startup.
+- **Smart File Renamer**: Automatically names exported configs by country, ping, port, and grade (e.g., `DE_38ms_wg443_Splus.conf`).
+- **Arctic Light Theme + Low-Power Lite Mode**: Bright daylight theme plus battery-saving Lite Mode (pauses radar & backdrop animations).
+
+### Added — Advanced Mobile, Analytics & Power-User Suite
+- **QR Code Screenshot Importer + AmneziaVPN `vpn://` Decoder**: Drop `.png/.jpg/.webp/.bmp` QR screenshots or paste `vpn://` links to decode and scan instantly.
+- **Mobile Client Exporters + QR**: Native exporters & instant QR codes for **AmneziaVPN (`vpn://`)**, **Hiddify Next JSON**, and **NekoBox / v2rayNG**.
+- **Per-Server Historical Ping Chart + `💎 Consistent` Badge**: Track server latency/loss across past scans with an interactive line chart and automatic `💎` reliability badge.
+- **Side-by-Side ISP Comparison Matrix**: Automatically compares servers across every ISP you scan on, highlighting the fastest ISP & best port for each server.
+- **Real In-Tunnel Speed Benchmark (`🚀 Bench Top 3`)**: Connects top 3 servers sequentially via WireGuard (Admin) and ranks them by live in-tunnel Download/Upload Mbps & Cloudflare Colo.
+- **Always-On-Top Mini Floating Widget (`📌`)**: Sleek `330×118` floating HUD showing live `↓ / ↑` speed, active server, and 1-click Disconnect/Restore.
+- **Global Hotkey (`Ctrl+Alt+W`)**: Connect or disconnect from anywhere in Windows without switching windows.
+- **Background Tray Monitor + Native Windows Toast Alerts**: Periodic background health checks on your connected/favorite server with native Windows notifications.
+- **Scheduled Auto-Scan**: Run automatic scans every N minutes or at a daily `HH:MM` schedule with notification summary.
+- **Headless CLI Mode**: Automate scans & exports from terminal/scripts (`--scan <path> --ports ... --country ... --export out.zip|.csv|.json --json`).
+
 ## [1.1.0] — Multi-File Drag & Drop Instant Scan + Complete Port Packs
 ### Added
 - **Multi-File Drag & Drop Instant Auto-Scan**: Drag 1 or multiple `.conf` files, `.zip` bundles, or folders anywhere onto the app window — automatically merges & deduplicates servers, clears non-matching country filters, switches to the Scanner tab, starts scanning immediately, and displays the winning server result.

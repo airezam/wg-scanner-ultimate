@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WG Scanner Ultimate v1.0 — Rust Quantum Apex</title>
+  <title>WG Scanner Ultimate v1.3 — Rust Quantum Apex</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
   <header class="titlebar" data-tauri-drag-region>
     <div class="title-left" data-tauri-drag-region>
       <span class="brand-dot"></span>
-      <span>WG SCANNER ULTIMATE v1.0</span>
+      <span id="lblAppTitle">WG SCANNER ULTIMATE v1.3</span>
       <span class="rust-chip">⚡ RUST CORE</span>
     </div>
     <div class="title-right">
@@ -19,6 +19,8 @@
       <button class="win-btn" id="btnTitleTG" title="Telegram: @airezvm"></button>
       <button class="win-btn" id="btnTitleIG" title="Instagram: @airezam"></button>
       <button class="win-btn" id="btnTitleGH" title="GitHub: @airezam"></button>
+      <button class="win-btn" id="btnGuide" title="Quick Start Guide (FA / EN)">?</button>
+      <button class="win-btn" id="btnMiniWidget" title="Toggle Always-On-Top Mini Floating Widget">📌</button>
       <button class="win-btn" id="btnPrivacy" title="Privacy / Streamer Mode (Ctrl+P)">👁</button>
       <button class="win-btn" id="btnPanic" title="Emergency Panic Disconnect (Shift+Esc)">⚠</button>
       <button class="win-btn lang" id="btnLang" title="Switch Persian RTL / English LTR">FA / EN</button>
@@ -33,7 +35,7 @@
     <aside class="sidebar">
       <div class="sb-brand">
         <h1>WG SCANNER</h1>
-        <span>QUANTUM APEX • RUST v1.0</span>
+        <span id="lblSbVersion">QUANTUM APEX • RUST v1.3</span>
       </div>
       <button class="btn" id="btnPalette" style="justify-content:center;">⌘ Commands (Ctrl+K)</button>
 
@@ -69,6 +71,14 @@
 
     <!-- Right Main Command Center -->
     <main class="main-area">
+      <!-- Auto-Updater Live Notification Banner -->
+      <div class="update-banner" id="updateBanner">
+        <span id="lblUpdateText">✨ New version available!</span>
+        <div class="spacer"></div>
+        <button class="btn primary sm" id="btnUpdateNow">⬇ Update &amp; Restart</button>
+        <button class="btn sm" id="btnUpdateDismiss">✕</button>
+      </div>
+
       <!-- Top Action & Profile Header -->
       <div class="top-bar">
         <span class="c-mut" data-i18n="lbl_profile">Profile:</span>
@@ -91,6 +101,7 @@
         <button class="btn sm" id="btnPaste" data-i18n="btn_paste">Paste / URL</button>
         <button class="btn blue sm" id="btnFavs" data-i18n="btn_favs">3s Favs</button>
         <button class="btn sm" id="btnPause" disabled data-i18n="btn_pause">⏸ Pause</button>
+        <button class="btn blue sm" id="btnSmartConnect" data-i18n="btn_smart_conn" title="Scan, pick best Verified server, connect & enable Watchdog">⚡ Smart</button>
         <button class="btn primary" id="btnScan" data-i18n="btn_start">▶ Start Scan</button>
       </div>
 
@@ -232,11 +243,16 @@
               <button class="btn blue sm" id="btnActQr">QR</button>
               <button class="btn sm" id="btnActMultiQr">Multi-QR</button>
               <button class="btn sm" id="btnActCard">Card PNG</button>
+              <button class="btn sm" id="btnActTgPost" title="Copy formatted Telegram summary">TG Post</button>
+              <button class="btn sm" id="btnActClean" title="Export Alive-Only ZIP or move Dead configs">Clean ZIP</button>
+              <button class="btn sm" id="btnActInject" title="Inject best Clean IP:Port into all configs">Inject IP</button>
               <button class="btn sm" id="btnActIspRep">ISP Report</button>
               <button class="btn sm" id="btnActUri">URI</button>
               <button class="btn sm" id="btnActWifi">Wi-Fi Share</button>
               <button class="btn sm" id="btnActDuel">Duel</button>
               <button class="btn sm" id="btnActSoak">30s Soak</button>
+              <button class="btn sm" id="btnActSrvHist" title="Per-Server Historical Ping & Stability Chart">📈 History</button>
+              <button class="btn blue sm" id="btnActBench3" title="Real In-Tunnel Download/Upload Benchmark on Top 3 Servers (Admin)">🚀 Bench Top 3</button>
               <button class="btn sm" id="btnActBundle">Bundle ZIP</button>
               <button class="btn sm" id="btnActCsv">CSV</button>
               <button class="btn sm" id="btnActPush">Push Router</button>
@@ -397,6 +413,21 @@
             </div>
           </div>
         </div>
+
+        <div class="card">
+          <div class="row">
+            <span class="sec-title">SUBSCRIPTION URL MANAGER (AUTO-SYNC &amp; SCAN)</span>
+            <div class="spacer"></div>
+            <label class="chk"><input type="checkbox" id="chkAutoRefreshSubs" /> Auto-Refresh on Startup</label>
+            <button class="btn sm" id="btnAddSub">+ Add URL</button>
+            <button class="btn primary sm" id="btnRefreshSubs">↻ Sync &amp; Scan All Subs</button>
+          </div>
+          <div class="row">
+            <input type="text" id="edSubName" placeholder="Label (e.g. TG Channel Sub)" style="width:180px;" />
+            <input type="text" id="edSubUrl" class="mono" placeholder="https://example.com/sub.txt or base64 link..." style="flex:1;" />
+          </div>
+          <div id="subList" style="display:flex; flex-direction:column; gap:4px; max-height:110px; overflow:auto;"></div>
+        </div>
       </section>
 
       <!-- ==================== PAGE 4: ROUTER, AWG & MULTI-HOP ==================== -->
@@ -487,14 +518,18 @@
             <div class="subtabs" id="expSubtabs">
               <button class="subtab active" data-exp="router">MikroTik / OpenWrt</button>
               <button class="subtab" data-exp="failover">Netwatch Failover</button>
-              <button class="subtab" data-exp="singbox">Sing-box / Hiddify</button>
+              <button class="subtab" data-exp="singbox">Sing-box</button>
+              <button class="subtab" data-exp="amnezia">AmneziaVPN (vpn://)</button>
+              <button class="subtab" data-exp="hiddify">Hiddify Next</button>
+              <button class="subtab" data-exp="nekobox">NekoBox / v2rayNG</button>
               <button class="subtab" data-exp="mihomo">Clash / Mihomo</button>
               <button class="subtab" data-exp="xray">Xray / v2rayN</button>
               <button class="subtab" data-exp="wow">WARP-in-WARP</button>
             </div>
-            <pre class="out-box" id="outExport">Run a scan to auto-populate all 6 universal router &amp; client exporters.</pre>
+            <pre class="out-box" id="outExport">Run a scan to auto-populate all 9 universal router, desktop &amp; mobile client exporters.</pre>
             <div class="row">
               <button class="btn sm" id="btnCopyExp">Copy Active Tab</button>
+              <button class="btn blue sm" id="btnQrExp" title="Show QR Code for active mobile/client export">Show QR</button>
               <button class="btn primary sm" id="btnSaveExp">Save Active Tab to File</button>
             </div>
           </div>
@@ -516,6 +551,15 @@
           <pre class="out-box" id="outIspAdvisor" style="flex:none; max-height:66px; color:var(--accent);"></pre>
           <canvas id="heatmapCanvas" width="1100" height="220" style="width:100%; height:128px; border-radius:7px; background:var(--surface); border:1px solid var(--border);"></canvas>
         </div>
+        <div class="card" style="max-height:190px; min-height:110px;">
+          <span class="sec-title">SIDE-BY-SIDE ISP COMPARISON MATRIX (BEST ISP PER SERVER)</span>
+          <div class="tbl-wrap">
+            <table id="tblIspMatrix">
+              <thead id="theadIspMat"><tr><th>Server</th><th>Best ISP</th></tr></thead>
+              <tbody id="tbodyIspMat"><tr><td colspan="2" class="c-mut">Run scans on 2+ ISPs to compare servers side-by-side.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
         <div class="card" style="flex:1; min-height:0;">
           <span class="sec-title">SCAN HISTORY LOG</span>
           <div class="tbl-wrap">
@@ -536,8 +580,9 @@
               <span class="c-mut">Cyber-Glass Theme:</span>
               <select id="selTheme">
                 <option>Cyber Matrix</option><option>Ocean Neon</option><option>Amethyst Pulse</option>
-                <option>Solar Amber</option><option>Crimson Ops</option>
+                <option>Solar Amber</option><option>Crimson Ops</option><option>Arctic Light</option>
               </select>
+              <label class="chk"><input type="checkbox" id="chkLiteMode" /> Low-Power Lite Mode (No Animations)</label>
             </div>
             <div style="display:grid; grid-template-columns:1fr 110px; gap:6px; align-items:center;">
               <span>Packet Rate (packets/sec):</span><input type="number" id="set_rate_pps" value="350" />
@@ -563,7 +608,27 @@
             <label class="chk"><input type="checkbox" id="chkSafeMode" checked /> Process-Aware Safe Mode (protect active games / OBS)</label>
             <label class="chk"><input type="checkbox" id="chkAutoClearClip" checked /> Auto-Clear Sensitive Clipboard after 30s</label>
             <label class="chk"><input type="checkbox" id="chkCompactRows" /> Compact Table Rows Density</label>
+            <label class="chk"><input type="checkbox" id="chkSmartRename" checked /> Smart File Rename on Export (e.g. DE_38ms_wg443_S+.conf)</label>
             <label class="chk"><input type="checkbox" id="chkStartup" /> Run Minimized at Windows Startup</label>
+            <label class="chk"><input type="checkbox" id="chkAutoUpdate" checked /> Check for GitHub Updates on Startup</label>
+            <label class="chk"><input type="checkbox" id="chkGlobalHotkey" checked /> Global Hotkey <span class="mono">Ctrl+Alt+W</span> (Connect / Disconnect anywhere)</label>
+            <div class="row" style="margin:3px 0;">
+              <label class="chk"><input type="checkbox" id="chkTrayMonitor" /> Background Tray Monitor + Windows Toasts every</label>
+              <input type="number" id="set_tray_monitor_min" value="10" min="2" max="240" style="width:62px;" />
+              <span class="c-mut">min</span>
+            </div>
+            <div class="row" style="margin:3px 0;">
+              <label class="chk"><input type="checkbox" id="chkScheduler" /> Scheduled Auto-Scan every</label>
+              <input type="number" id="set_scheduler_min" value="120" min="10" max="1440" style="width:68px;" />
+              <span class="c-mut">min or daily at</span>
+              <input type="text" id="edSchedTime" class="mono" placeholder="HH:MM" style="width:68px;" title="Optional daily 24h time like 08:30" />
+            </div>
+            <div class="row" style="margin:4px 0;">
+              <label class="chk"><input type="checkbox" id="chkWinSendTo" /> Windows "Send To → WG Scanner"</label>
+              <label class="chk"><input type="checkbox" id="chkWinConfAssoc" /> Associate .conf (Double-Click)</label>
+              <div class="spacer"></div>
+              <button class="btn blue sm" id="btnCheckUpdate">↻ Check Updates</button>
+            </div>
             <span class="c-mut" style="font-size:11.5px;">Safe Mode Protected Processes (.exe):</span>
             <input type="text" id="edSafeProcs" class="mono" />
 
@@ -599,7 +664,7 @@
     <div class="drop-box">
       <div class="drop-icon">⚡</div>
       <div class="drop-title" data-i18n="drop_title">DROP FILES TO INSTANTLY SCAN</div>
-      <div class="drop-sub" data-i18n="drop_sub">Drop 1 or multiple .conf files, .zip packs, or folders — auto-loads &amp; scans immediately!</div>
+      <div class="drop-sub" data-i18n="drop_sub">Drop 1 or multiple .conf files, .zip packs, folders, or QR code screenshots (.png/.jpg) — auto-loads &amp; scans!</div>
     </div>
   </div>
 
